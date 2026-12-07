@@ -222,6 +222,12 @@ marked as `failed` in the queue.
 If no handler is registered for a job type, the job is immediately marked as
 `failed` with "Handler not found" recorded in history.
 
+If a job's `job_queue` row is deleted while its handler is running (for example
+when its database or Arr instance is removed), the dispatcher still emits
+`job.finished` for SSE subscribers and skips writing `job_run_history` or
+updating the queue row. Unexpected errors in the dispatcher loop are logged
+rather than leaving an unhandled rejection.
+
 ### Startup Recovery
 
 On init, `recoverRunning()` resets any jobs stuck in `running` to `queued`.
