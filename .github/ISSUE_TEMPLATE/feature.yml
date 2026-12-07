@@ -1,6 +1,5 @@
 name: 🚀 Feature Request
 description: Suggest a new feature or an improvement to an existing one
-type: 🚀 Feature
 labels: ['🔍 needs triage']
 
 body:
@@ -15,7 +14,11 @@ body:
       label: Area
       options:
         - Databases (linking, pulling, conflicts, local changes)
-        - Entities (Quality Profiles, Custom Formats, Regular Expressions, Delay Profiles, Media Management)
+        - Quality Profiles
+        - Custom Formats
+        - Regular Expressions
+        - Delay Profiles
+        - Media Management
         - Arr Instances
         - Sync
         - Drift
@@ -36,12 +39,6 @@ body:
         - Other / not listed
     validations:
       required: true
-
-  - type: input
-    id: area-details
-    attributes:
-      label: Area details
-      description: Which page or feature. If you picked Other, describe the part of Profilarr this affects.
 
   - type: textarea
     id: request
