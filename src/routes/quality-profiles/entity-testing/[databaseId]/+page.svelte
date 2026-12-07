@@ -387,9 +387,9 @@
 			square={!selectedProfile}
 		>
 			{#if selectedProfile}
-				<span class="ml-2 text-sm text-neutral-700 dark:text-neutral-300"
-					>{selectedProfile.name}</span
-				>
+				<span class="ml-2 text-sm text-neutral-700 dark:text-neutral-300">
+					{selectedProfile.name}
+				</span>
 			{/if}
 			<Dropdown slot="dropdown" position="right">
 				<DropdownHeader label="Quality Profile" />
@@ -445,8 +445,9 @@
 							TMDB API key not configured. <a
 								href="/settings/general"
 								class="text-accent-600 hover:underline dark:text-accent-400"
-								>Configure in Settings</a
 							>
+								Configure in Settings
+							</a>
 						</p>
 					</div>
 				{:else}

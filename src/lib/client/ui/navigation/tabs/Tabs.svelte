@@ -97,9 +97,9 @@
 								<span class="shrink-0 text-neutral-500 dark:text-neutral-400">{item.label}</span>
 								<ChevronRight size={12} class="shrink-0 text-neutral-400 dark:text-neutral-600" />
 							{/each}
-							<span class="shrink-0 text-neutral-500 dark:text-neutral-400"
-								>{breadcrumb.current}</span
-							>
+							<span class="shrink-0 text-neutral-500 dark:text-neutral-400">
+								{breadcrumb.current}
+							</span>
 							<ChevronRight size={12} class="shrink-0 text-neutral-400 dark:text-neutral-600" />
 						{/if}
 						{#if activeTab?.icon && !breadcrumb}

@@ -992,12 +992,14 @@
 				<Label variant="danger" size="sm" rounded="md"><XCircle size={11} /> Remote failed</Label>
 			{/if}
 			{#if !previewData.checks.manifestValid}
-				<Label variant="danger" size="sm" rounded="md"><XCircle size={11} /> Manifest invalid</Label
-				>
+				<Label variant="danger" size="sm" rounded="md">
+					<XCircle size={11} /> Manifest invalid
+				</Label>
 			{/if}
 			{#if !previewData.checks.identitySet}
-				<Label variant="danger" size="sm" rounded="md"><XCircle size={11} /> Identity missing</Label
-				>
+				<Label variant="danger" size="sm" rounded="md">
+					<XCircle size={11} /> Identity missing
+				</Label>
 			{/if}
 			{#if !previewData.checks.canWriteToBase}
 				<Label variant="danger" size="sm" rounded="md"><XCircle size={11} /> Publish blocked</Label>

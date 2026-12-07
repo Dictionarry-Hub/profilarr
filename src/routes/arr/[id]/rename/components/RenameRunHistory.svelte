@@ -247,9 +247,9 @@
 			<div class="space-y-3 p-6">
 				<!-- Config -->
 				<div class="flex">
-					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-						>Config</span
-					>
+					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+						Config
+					</span>
 
 					<span class="text-sm text-neutral-900 dark:text-neutral-100">
 						{#if row.config.renameFolders}
@@ -266,26 +266,26 @@
 
 				<!-- Library -->
 				<div class="flex">
-					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-						>Library</span
-					>
+					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+						Library
+					</span>
 
 					<span class="text-sm text-neutral-900 dark:text-neutral-100">
 						<span class="font-mono">{row.library.totalItems.toLocaleString()}</span>
 						items
 
-						<span class="ml-1 font-mono text-xs text-neutral-500 dark:text-neutral-400"
-							>({row.library.fetchDurationMs}ms)</span
-						>
+						<span class="ml-1 font-mono text-xs text-neutral-500 dark:text-neutral-400">
+							({row.library.fetchDurationMs}ms)
+						</span>
 					</span>
 				</div>
 
 				<!-- Filtering -->
 				{#if row.filtering.skippedByTag > 0}
 					<div class="flex">
-						<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-							>Filtered</span
-						>
+						<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+							Filtered
+						</span>
 
 						<span class="text-sm text-neutral-900 dark:text-neutral-100">
 							<span class="font-mono">{row.filtering.skippedByTag}</span>
@@ -299,9 +299,9 @@
 
 				<!-- Results -->
 				<div class="flex">
-					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-						>Results</span
-					>
+					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+						Results
+					</span>
 
 					<span class="text-sm text-neutral-900 dark:text-neutral-100">
 						{#if row.config.dryRun}
@@ -324,9 +324,9 @@
 							{/if}
 						{/if}
 						{#if row.results.commandsFailed > 0}
-							<span class="font-mono text-red-600 dark:text-red-400"
-								>, {row.results.commandsFailed} failed</span
-							>
+							<span class="font-mono text-red-600 dark:text-red-400">
+								, {row.results.commandsFailed} failed
+							</span>
 						{/if}
 					</span>
 				</div>
@@ -334,9 +334,9 @@
 				<!-- Errors -->
 				{#if row.results.errors.length > 0}
 					<div class="flex">
-						<span class="w-24 shrink-0 text-sm font-medium text-red-500 dark:text-red-400"
-							>Errors</span
-						>
+						<span class="w-24 shrink-0 text-sm font-medium text-red-500 dark:text-red-400">
+							Errors
+						</span>
 						<div class="space-y-1">
 							{#each row.results.errors as error}
 								<div class="text-sm text-red-600 dark:text-red-400">{error}</div>
@@ -375,9 +375,9 @@
 											<Badge variant="info" mono>Folder</Badge>
 										{/if}
 										{#if item.files.length > 0}
-											<Badge variant="neutral" mono
-												>{item.files.length} file{item.files.length !== 1 ? 's' : ''}</Badge
-											>
+											<Badge variant="neutral" mono>
+												{item.files.length} file{item.files.length !== 1 ? 's' : ''}
+											</Badge>
 										{/if}
 									</div>
 								{/if}
@@ -393,8 +393,9 @@
 											<div class="flex gap-2">
 												<span
 													class="w-12 shrink-0 text-xs font-medium text-neutral-500 dark:text-neutral-400"
-													>From:</span
 												>
+													From:
+												</span>
 												<span
 													class="font-mono text-xs break-all text-neutral-700 dark:text-neutral-300"
 												>
@@ -404,8 +405,9 @@
 											<div class="flex gap-2">
 												<span
 													class="w-12 shrink-0 text-xs font-medium text-emerald-600 dark:text-emerald-400"
-													>To:</span
 												>
+													To:
+												</span>
 												<span
 													class="font-mono text-xs break-all text-neutral-700 dark:text-neutral-300"
 												>
@@ -419,8 +421,9 @@
 											<div class="flex gap-2">
 												<span
 													class="w-12 shrink-0 text-xs font-medium text-neutral-500 dark:text-neutral-400"
-													>From:</span
 												>
+													From:
+												</span>
 												<span
 													class="font-mono text-xs break-all text-neutral-700 dark:text-neutral-300"
 												>
@@ -430,8 +433,9 @@
 											<div class="flex gap-2">
 												<span
 													class="w-12 shrink-0 text-xs font-medium text-emerald-600 dark:text-emerald-400"
-													>To:</span
 												>
+													To:
+												</span>
 												<span
 													class="font-mono text-xs break-all text-neutral-700 dark:text-neutral-300"
 												>

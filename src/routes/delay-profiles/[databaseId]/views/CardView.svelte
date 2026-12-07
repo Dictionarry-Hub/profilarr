@@ -93,9 +93,9 @@
 							<span class="flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400">
 								<Clock size={11} />Usenet
 							</span>
-							<span class="font-mono text-neutral-900 dark:text-neutral-100"
-								>{formatDelay(profile.usenet_delay)}</span
-							>
+							<span class="font-mono text-neutral-900 dark:text-neutral-100">
+								{formatDelay(profile.usenet_delay)}
+							</span>
 						</div>
 					{/if}
 					{#if profile.torrent_delay !== null}
@@ -103,9 +103,9 @@
 							<span class="flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400">
 								<Clock size={11} />Torrent
 							</span>
-							<span class="font-mono text-neutral-900 dark:text-neutral-100"
-								>{formatDelay(profile.torrent_delay)}</span
-							>
+							<span class="font-mono text-neutral-900 dark:text-neutral-100">
+								{formatDelay(profile.torrent_delay)}
+							</span>
 						</div>
 					{/if}
 				</div>
@@ -125,9 +125,9 @@
 								<span class="flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400">
 									<Zap size={11} />Min CF score
 								</span>
-								<span class="font-mono text-neutral-900 dark:text-neutral-100"
-									>≥ {profile.minimum_custom_format_score}</span
-								>
+								<span class="font-mono text-neutral-900 dark:text-neutral-100">
+									≥ {profile.minimum_custom_format_score}
+								</span>
 							</div>
 						{/if}
 					</div>

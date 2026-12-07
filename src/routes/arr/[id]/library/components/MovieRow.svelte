@@ -125,17 +125,17 @@
 		</span>
 	{:else if column.key === 'status'}
 		{#if row.status === 'released'}
-			<Label variant="success" size="sm"
-				><svelte:component this={CheckCircle} size={12} /> Released</Label
-			>
+			<Label variant="success" size="sm">
+				<svelte:component this={CheckCircle} size={12} /> Released
+			</Label>
 		{:else if row.status === 'inCinemas'}
-			<Label variant="warning" size="sm"
-				><svelte:component this={Clapperboard} size={12} /> In Cinemas</Label
-			>
+			<Label variant="warning" size="sm">
+				<svelte:component this={Clapperboard} size={12} /> In Cinemas
+			</Label>
 		{:else if row.status === 'announced'}
-			<Label variant="info" size="sm"
-				><svelte:component this={Megaphone} size={12} /> Announced</Label
-			>
+			<Label variant="info" size="sm">
+				<svelte:component this={Megaphone} size={12} /> Announced
+			</Label>
 		{:else}
 			<Label variant="secondary" size="sm">{row.status ?? '-'}</Label>
 		{/if}
@@ -174,9 +174,9 @@
 		{:else}
 			<!-- File Name -->
 			{#if row.fileName}
-				<code class="font-mono text-xs break-all text-neutral-600 dark:text-neutral-400"
-					>{row.fileName}</code
-				>
+				<code class="font-mono text-xs break-all text-neutral-600 dark:text-neutral-400">
+					{row.fileName}
+				</code>
 			{/if}
 
 			<!-- Custom Formats with Scores (sorted by score descending) -->

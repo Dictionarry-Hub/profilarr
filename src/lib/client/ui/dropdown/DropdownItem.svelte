@@ -74,11 +74,13 @@
 			</span>
 		{:else}
 			<span class="min-w-0 flex-1 {labelClass}">
-				<span class={labelTransformClass}
-					>{label}{#if secondaryText}<span
-							class="ml-1.5 text-xs text-neutral-400 dark:text-neutral-500">{secondaryText}</span
-						>{/if}</span
-				>
+				<span class={labelTransformClass}>
+					{label}{#if secondaryText}<span
+							class="ml-1.5 text-xs text-neutral-400 dark:text-neutral-500"
+						>
+							{secondaryText}
+						</span>{/if}
+				</span>
 				{#if description}
 					<span class="mt-0.5 block text-xs leading-snug text-neutral-400 dark:text-neutral-500">
 						{description}

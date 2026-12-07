@@ -93,8 +93,10 @@
 							variant={quality.is_upgrade_until ? 'success' : 'secondary'}
 							size="sm"
 							rounded="md"
-							mono>{quality.name}</Label
+							mono
 						>
+							{quality.name}
+						</Label>
 					{/each}
 					{#if hiddenCount > 0}
 						<span class="text-xs text-neutral-400">›</span>
@@ -107,21 +109,21 @@
 				<div class="flex items-center gap-3 text-xs">
 					<div class="flex items-center gap-1">
 						<BookOpenText size={12} class="text-neutral-400" />
-						<Label variant="secondary" size="sm" rounded="md" mono
-							>{profile.custom_formats.total}</Label
-						>
+						<Label variant="secondary" size="sm" rounded="md" mono>
+							{profile.custom_formats.total}
+						</Label>
 					</div>
 					<div class="flex items-center gap-1">
 						<Gauge size={12} class="text-neutral-400" />
-						<Label variant="secondary" size="sm" rounded="md" mono
-							>{profile.minimum_custom_format_score}</Label
-						>
+						<Label variant="secondary" size="sm" rounded="md" mono>
+							{profile.minimum_custom_format_score}
+						</Label>
 					</div>
 					<div class="flex items-center gap-1">
 						<Earth size={12} class="text-neutral-400" />
-						<Label variant="secondary" size="sm" rounded="md"
-							>{profile.language ? profile.language.name : 'Any'}</Label
-						>
+						<Label variant="secondary" size="sm" rounded="md">
+							{profile.language ? profile.language.name : 'Any'}
+						</Label>
 					</div>
 				</div>
 			</svelte:fragment>

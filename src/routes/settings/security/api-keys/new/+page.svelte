@@ -290,8 +290,10 @@
 								<span
 									class="text-sm {formData.fullAccess
 										? 'text-neutral-400 dark:text-neutral-500'
-										: 'text-neutral-900 dark:text-neutral-100'}">{row.name}</span
+										: 'text-neutral-900 dark:text-neutral-100'}"
 								>
+									{row.name}
+								</span>
 							{:else if column.key === 'access'}
 								<!-- With full access on, each area shows what full access grants it -->
 								<DropdownSelect

@@ -82,9 +82,9 @@
 				mode="compact"
 			/>
 		{:else if column.key === 'sizeOnDisk'}
-			<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300"
-				>{formatSize(row.sizeOnDisk)}</span
-			>
+			<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300">
+				{formatSize(row.sizeOnDisk)}
+			</span>
 		{/if}
 	</svelte:fragment>
 

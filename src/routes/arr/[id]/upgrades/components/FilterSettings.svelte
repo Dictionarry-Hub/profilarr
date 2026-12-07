@@ -631,8 +631,8 @@
 						on:change={handleChange}
 					/>
 				</div>
-			</div></svelte:fragment
-		>
+			</div>
+		</svelte:fragment>
 	</ExpandableTable>
 </div>
 

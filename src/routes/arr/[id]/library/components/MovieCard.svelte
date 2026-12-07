@@ -117,26 +117,26 @@
 					</Tooltip>
 				{/if}
 				{#if visibleFields.has('size') && movie.hasFile && movie.sizeOnDisk}
-					<span class="font-mono text-xs text-neutral-500 dark:text-neutral-400"
-						>{formatSize(movie.sizeOnDisk)}</span
-					>
+					<span class="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+						{formatSize(movie.sizeOnDisk)}
+					</span>
 				{/if}
 			</div>
 		{/if}
 
 		{#if visibleFields.has('status') && movie.status}
 			{#if movie.status === 'released'}
-				<Label variant="success" size="sm"
-					><svelte:component this={CheckCircle} size={12} /> Released</Label
-				>
+				<Label variant="success" size="sm">
+					<svelte:component this={CheckCircle} size={12} /> Released
+				</Label>
 			{:else if movie.status === 'inCinemas'}
-				<Label variant="warning" size="sm"
-					><svelte:component this={Clapperboard} size={12} /> In Cinemas</Label
-				>
+				<Label variant="warning" size="sm">
+					<svelte:component this={Clapperboard} size={12} /> In Cinemas
+				</Label>
 			{:else if movie.status === 'announced'}
-				<Label variant="info" size="sm"
-					><svelte:component this={Megaphone} size={12} /> Announced</Label
-				>
+				<Label variant="info" size="sm">
+					<svelte:component this={Megaphone} size={12} /> Announced
+				</Label>
 			{:else}
 				<Label variant="secondary" size="sm">{movie.status}</Label>
 			{/if}
@@ -191,65 +191,65 @@
 			<span class="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
 				<Calendar size={12} />
 				<span>Added:</span>
-				<span class="font-mono"
-					><DateTime
+				<span class="font-mono">
+					<DateTime
 						value={movie.dateAdded}
 						date
 						options={{ month: 'short', day: 'numeric', year: 'numeric' }}
-					/></span
-				>
+					/>
+				</span>
 			</span>
 		{/if}
 		{#if visibleFields.has('initialReleaseDate')}
 			<span class="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
 				<Calendar size={12} />
 				<span>Initial:</span>
-				<span class="font-mono"
-					><DateTime
+				<span class="font-mono">
+					<DateTime
 						value={movie.initialReleaseDate}
 						date
 						options={{ month: 'short', day: 'numeric', year: 'numeric' }}
-					/></span
-				>
+					/>
+				</span>
 			</span>
 		{/if}
 		{#if visibleFields.has('theatricalReleaseDate')}
 			<span class="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
 				<Calendar size={12} />
 				<span>Theatrical:</span>
-				<span class="font-mono"
-					><DateTime
+				<span class="font-mono">
+					<DateTime
 						value={movie.theatricalReleaseDate}
 						date
 						options={{ month: 'short', day: 'numeric', year: 'numeric' }}
-					/></span
-				>
+					/>
+				</span>
 			</span>
 		{/if}
 		{#if visibleFields.has('digitalReleaseDate')}
 			<span class="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
 				<Calendar size={12} />
 				<span>Digital:</span>
-				<span class="font-mono"
-					><DateTime
+				<span class="font-mono">
+					<DateTime
 						value={movie.digitalReleaseDate}
 						date
 						options={{ month: 'short', day: 'numeric', year: 'numeric' }}
-					/></span
-				>
+					/>
+				</span>
 			</span>
 		{/if}
 		{#if visibleFields.has('physicalReleaseDate')}
 			<span class="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
 				<Calendar size={12} />
 				<span>Physical:</span>
-				<span class="font-mono"
-					><DateTime
+				<span class="font-mono">
+					<DateTime
 						value={movie.physicalReleaseDate}
 						date
 						options={{ month: 'short', day: 'numeric', year: 'numeric' }}
-					/></span
-				>
+					/>
+				</span>
 			</span>
 		{/if}
 	</div>
@@ -282,9 +282,9 @@
 						{/each}
 					</div>
 				{:else}
-					<span class="text-xs text-neutral-500 dark:text-neutral-400"
-						>No custom formats matched</span
-					>
+					<span class="text-xs text-neutral-500 dark:text-neutral-400">
+						No custom formats matched
+					</span>
 				{/if}
 			</div>
 		</div>
