@@ -14,6 +14,7 @@ import process from 'node:process';
 
 const TOOL_VERSIONS_PATH = '.tool-versions';
 const DOCKERFILE_PATH = 'Dockerfile';
+const PACKAGE_JSON_PATH = 'package.json';
 const CI_PATH = '.github/workflows/ci.yml';
 const SETUP_ACTION_PATH = '.github/actions/setup/action.yml';
 
@@ -134,6 +135,16 @@ function checkCi(source: string, violations: string[]): void {
 	checkNodeSetup(source, CI_PATH, violations);
 }
 
+function checkPackageJson(source: string, versions: ToolVersions, violations: string[]): void {
+	const pkg = JSON.parse(source) as { packageManager?: string };
+	const expected = `pnpm@${versions.pnpm ?? ''}`;
+	if (pkg.packageManager !== expected) {
+		violations.push(
+			`${PACKAGE_JSON_PATH} packageManager is ${pkg.packageManager ?? 'missing'}, expected ${expected}`
+		);
+	}
+}
+
 function checkSetupAction(source: string, violations: string[]): void {
 	if (actionUseCount(source, 'actions/setup-node', 'v7') === 0) {
 		violations.push(`${SETUP_ACTION_PATH} must set up Node with actions/setup-node`);
@@ -145,18 +156,20 @@ function checkSetupAction(source: string, violations: string[]): void {
 		violations.push(`${SETUP_ACTION_PATH} must set up pnpm with pnpm/action-setup`);
 	}
 
-	// The pnpm version is read from .tool-versions in an earlier step
-	if (/\bversion:\s*['"]?\d/.test(source)) {
-		violations.push(`${SETUP_ACTION_PATH} must read the pnpm version from .tool-versions`);
+	// pnpm/action-setup reads the version from package.json's packageManager field
+	if (/\bversion:\s/.test(source)) {
+		violations.push(`${SETUP_ACTION_PATH} must read pnpm from packageManager, not version`);
 	}
 }
 
-const [toolVersionsSource, dockerfileSource, ciSource, setupActionSource] = await Promise.all([
-	readFile(TOOL_VERSIONS_PATH, 'utf8'),
-	readFile(DOCKERFILE_PATH, 'utf8'),
-	readFile(CI_PATH, 'utf8'),
-	readFile(SETUP_ACTION_PATH, 'utf8')
-]);
+const [toolVersionsSource, dockerfileSource, packageJsonSource, ciSource, setupActionSource] =
+	await Promise.all([
+		readFile(TOOL_VERSIONS_PATH, 'utf8'),
+		readFile(DOCKERFILE_PATH, 'utf8'),
+		readFile(PACKAGE_JSON_PATH, 'utf8'),
+		readFile(CI_PATH, 'utf8'),
+		readFile(SETUP_ACTION_PATH, 'utf8')
+	]);
 
 const violations: string[] = [];
 const versions = parseToolVersions(toolVersionsSource);
@@ -168,6 +181,7 @@ for (const tool of ['bun', 'nodejs', 'pnpm'] as const) {
 }
 
 checkDockerfile(dockerfileSource, versions, violations);
+checkPackageJson(packageJsonSource, versions, violations);
 checkCi(ciSource, violations);
 checkSetupAction(setupActionSource, violations);
 
