@@ -71,11 +71,18 @@ class Config {
 		this.host = process.env.HOST || '0.0.0.0';
 
 		// The runtime entry (src/runtime/server.js) picks each request's origin
-		// from this list; the app only needs it to notice an address outside it
-		try {
-			this.origins = parseOrigins(process.env.ORIGIN).map((origin) => origin.origin);
-		} catch (err) {
-			failStartup(err instanceof Error ? err.message : String(err));
+		// from this list and clears process.env.ORIGIN before importing
+		// adapter-node; the app only needs it to notice an address outside it.
+		const originKey = Symbol.for('profilarr.origin');
+		const runtimeOrigins = (globalThis as Record<symbol, unknown>)[originKey];
+		if (Array.isArray(runtimeOrigins) && runtimeOrigins.every((v) => typeof v === 'string')) {
+			this.origins = runtimeOrigins;
+		} else {
+			try {
+				this.origins = parseOrigins(process.env.ORIGIN).map((origin) => origin.origin);
+			} catch (err) {
+				failStartup(err instanceof Error ? err.message : String(err));
+			}
 		}
 
 		// Auth mode ('on' default, 'off') and SSO, enabled by the OIDC_* settings

@@ -9,6 +9,7 @@ import { parseOrigins, resolveOrigin } from './origins.js';
 
 const PROTOCOL_HEADER = 'x-profilarr-origin-protocol';
 const HOST_HEADER = 'x-profilarr-origin-host';
+const ORIGIN_SYMBOL = Symbol.for('profilarr.origin');
 
 let origins;
 try {
@@ -18,9 +19,15 @@ try {
 	process.exit(1);
 }
 
+// Keep ORIGIN out of adapter-node (which parses a single URL from
+// process.env.ORIGIN on import) while passing the parsed list to Config.
+const globals = /** @type {Record<symbol, unknown>} */ (/** @type {unknown} */ (globalThis));
+globals[ORIGIN_SYMBOL] = origins.map((origin) => origin.origin);
+
 // adapter-node reads these once while its generated handler is imported.
 process.env.PROTOCOL_HEADER = PROTOCOL_HEADER;
 process.env.HOST_HEADER = HOST_HEADER;
+delete process.env.ORIGIN;
 delete process.env.PORT_HEADER;
 delete process.env.ADDRESS_HEADER;
 
