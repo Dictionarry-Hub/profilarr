@@ -84,6 +84,7 @@
 	$: hasDuplicateNames = duplicateNames.size > 0;
 	$: hasMissingArrType = conditions.some((c) => c.arrType === '');
 	$: hasInvalidSizeRange = conditions.some((c) => isInvalidSizeRange(c));
+	$: hasInvalidYearRange = conditions.some((c) => isInvalidYearRange(c));
 
 	function hasNameConflict(condition: KeyedCondition): boolean {
 		return duplicateNames.has(condition.name.trim().toLowerCase());
@@ -92,9 +93,17 @@
 	function isInvalidSizeRange(condition: ConditionData): boolean {
 		return (
 			condition.type === 'size' &&
-			condition.size?.minBytes != null &&
 			condition.size?.maxBytes != null &&
-			condition.size.maxBytes <= condition.size.minBytes
+			condition.size.maxBytes <= (condition.size.minBytes ?? 0)
+		);
+	}
+
+	function isInvalidYearRange(condition: ConditionData): boolean {
+		return (
+			condition.type === 'year' &&
+			condition.years?.minYear != null &&
+			condition.years?.maxYear != null &&
+			condition.years.maxYear < condition.years.minYear
 		);
 	}
 
@@ -214,6 +223,7 @@
 		hasDuplicateNames ||
 		hasInvalidConditions ||
 		hasInvalidSizeRange ||
+		hasInvalidYearRange ||
 		hasMissingArrType;
 	$: saveTooltip = (() => {
 		if (hasDrafts) return 'Confirm or discard draft conditions before saving.';
@@ -221,6 +231,7 @@
 		if (hasDuplicateNames) return 'Condition names must be unique.';
 		if (hasInvalidConditions) return 'Some conditions are missing required values.';
 		if (hasInvalidSizeRange) return 'Max size must be greater than min size.';
+		if (hasInvalidYearRange) return 'Max year must be greater than or equal to min year.';
 		if (hasMissingArrType) return 'Each condition must have at least one Arr type selected.';
 		return '';
 	})();

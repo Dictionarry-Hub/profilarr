@@ -44,6 +44,7 @@
 
 	// Computed states based on mode
 	let lastEditedSizeField: 'min' | 'max' | null = null;
+	let lastEditedYearField: 'min' | 'max' | null = null;
 	$: isDraft = mode === 'draft';
 	$: rightPaddingClass = 'pr-3';
 	$: conditionNameId = `condition-name-${(condition.name || 'untitled')
@@ -242,10 +243,12 @@
 	$: minSizeEmptyStepValue = maxSizeGB == null ? undefined : Math.max(0, maxSizeGB - SIZE_STEP_GB);
 	$: maxSizeEmptyStepValue = minSizeGB == null ? undefined : minSizeGB + SIZE_STEP_GB;
 	$: hasInvalidSizeRange =
-		condition.size?.minBytes != null &&
-		condition.size?.maxBytes != null &&
-		condition.size.maxBytes <= condition.size.minBytes;
-	$: invalidSizeWarning = hasInvalidSizeRange ? 'Max size must be greater than min size.' : '';
+		condition.size?.maxBytes != null && condition.size.maxBytes <= (condition.size.minBytes ?? 0);
+	$: invalidSizeWarning = hasInvalidSizeRange
+		? condition.size?.minBytes == null
+			? 'Max size must be greater than 0.'
+			: 'Max size must be greater than min size.'
+		: '';
 	$: minSizeWarning =
 		hasInvalidSizeRange && lastEditedSizeField === 'min' ? invalidSizeWarning : '';
 	$: maxSizeWarning =
@@ -276,8 +279,20 @@
 	// Year helpers
 	$: minYear = condition.years?.minYear ?? undefined;
 	$: maxYear = condition.years?.maxYear ?? undefined;
+	$: hasInvalidYearRange =
+		condition.years?.minYear != null &&
+		condition.years?.maxYear != null &&
+		condition.years.maxYear < condition.years.minYear;
+	$: invalidYearWarning = hasInvalidYearRange
+		? 'Max year must be greater than or equal to min year.'
+		: '';
+	$: minYearWarning =
+		hasInvalidYearRange && lastEditedYearField === 'min' ? invalidYearWarning : '';
+	$: maxYearWarning =
+		hasInvalidYearRange && lastEditedYearField !== 'min' ? invalidYearWarning : '';
 
 	function handleMinYearChange(value: number | undefined) {
+		lastEditedYearField = 'min';
 		const currentYears = condition.years ?? { minYear: null, maxYear: null };
 		emitChange({
 			years: {
@@ -288,6 +303,7 @@
 	}
 
 	function handleMaxYearChange(value: number | undefined) {
+		lastEditedYearField = 'max';
 		const currentYears = condition.years ?? { minYear: null, maxYear: null };
 		emitChange({
 			years: {
@@ -470,6 +486,7 @@
 							min={1900}
 							max={2100}
 							step={1}
+							warningTooltip={minYearWarning}
 							font="mono"
 							responsive
 							placeholder="Min Year"
@@ -485,6 +502,7 @@
 							min={1900}
 							max={2100}
 							step={1}
+							warningTooltip={maxYearWarning}
 							font="mono"
 							responsive
 							placeholder="Max Year"
