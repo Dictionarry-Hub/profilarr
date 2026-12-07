@@ -262,7 +262,12 @@ Key behaviors:
   string names to Arr integer IDs via `mappings.ts`. Radarr and Sonarr use
   different integer values for the same concept.
 - Size condition bounds are stored as bytes and rounded to two decimal GB
-  values before syncing to Arr.
+  values before syncing to Arr. An empty `min` syncs as `0` and an empty `max`
+  syncs as `100000` GB (or `min + 1` if `min` is higher) to satisfy Arr's
+  `max > min` validation.
+- Year condition bounds map an empty `min` to `1900` (or `1` if `max < 1900`)
+  and an empty `max` to `2100` (or `min` if `min > 2100`) to satisfy Radarr's
+  `min > 0` and `max >= min` validation.
 - `syncCustomFormats()` returns a `Map<name, arrId>` covering every CF on the
   instance (not just synced ones). Quality profiles need this because the Arr API
   requires every CF to appear in profile `formatItems`.

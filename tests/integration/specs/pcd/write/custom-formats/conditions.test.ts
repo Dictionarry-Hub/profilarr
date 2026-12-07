@@ -96,6 +96,66 @@ test('negative size condition value fails without writing ops', async () => {
 	expect(userOpsSince(ctx, checkpoint).length).toStrictEqual(0);
 });
 
+test('zero max size with empty min fails without writing ops', async () => {
+	const ctx = await seededPcd('zero-max-size', [base.customFormat({ name: 'Size Format' })]);
+	const checkpoint = opCheckpoint(ctx);
+
+	const response = await write.customFormat.submitUpdateConditions(ctx, 1, [
+		sizeCondition({
+			minBytes: null,
+			maxBytes: 0
+		})
+	]);
+
+	const body = await response.text();
+	expect(
+		response.status >= 400 || body.includes('"type":"failure"'),
+		`Expected form action failure, got status=${response.status} body=${body}`
+	).toBeTruthy();
+	expect(body.includes('Max size must be greater than 0.')).toBeTruthy();
+	expect(userOpsSince(ctx, checkpoint).length).toStrictEqual(0);
+});
+
+test('invalid year condition range fails without writing ops', async () => {
+	const ctx = await seededPcd('invalid-year-range', [base.customFormat({ name: 'Year Format' })]);
+	const checkpoint = opCheckpoint(ctx);
+
+	const response = await write.customFormat.submitUpdateConditions(ctx, 1, [
+		yearCondition({
+			minYear: 2024,
+			maxYear: 2020
+		})
+	]);
+
+	const body = await response.text();
+	expect(
+		response.status >= 400 || body.includes('"type":"failure"'),
+		`Expected form action failure, got status=${response.status} body=${body}`
+	).toBeTruthy();
+	expect(body.includes('Max year must be greater than or equal to min year.')).toBeTruthy();
+	expect(userOpsSince(ctx, checkpoint).length).toStrictEqual(0);
+});
+
+test('non-positive year condition value fails without writing ops', async () => {
+	const ctx = await seededPcd('non-positive-year', [base.customFormat({ name: 'Year Format' })]);
+	const checkpoint = opCheckpoint(ctx);
+
+	const response = await write.customFormat.submitUpdateConditions(ctx, 1, [
+		yearCondition({
+			minYear: 0,
+			maxYear: 2020
+		})
+	]);
+
+	const body = await response.text();
+	expect(
+		response.status >= 400 || body.includes('"type":"failure"'),
+		`Expected form action failure, got status=${response.status} body=${body}`
+	).toBeTruthy();
+	expect(body.includes('Year values must be greater than zero.')).toBeTruthy();
+	expect(userOpsSince(ctx, checkpoint).length).toStrictEqual(0);
+});
+
 function sizeCondition(size: { minBytes: number | null; maxBytes: number | null }): ConditionData {
 	return {
 		name: 'Size',
@@ -104,5 +164,16 @@ function sizeCondition(size: { minBytes: number | null; maxBytes: number | null 
 		negate: false,
 		required: false,
 		size
+	};
+}
+
+function yearCondition(years: { minYear: number | null; maxYear: number | null }): ConditionData {
+	return {
+		name: 'Year',
+		type: 'year',
+		arrType: 'radarr',
+		negate: false,
+		required: false,
+		years
 	};
 }

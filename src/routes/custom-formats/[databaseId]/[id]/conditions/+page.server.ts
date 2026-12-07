@@ -136,6 +136,17 @@ export const actions: Actions = {
 			return fail(400, { error: 'Size values must be zero or greater.' });
 		}
 
+		const hasZeroMaxWithoutMin = conditions.some(
+			(c) =>
+				c.type === 'size' &&
+				c.size?.minBytes == null &&
+				c.size?.maxBytes != null &&
+				c.size.maxBytes <= 0
+		);
+		if (hasZeroMaxWithoutMin) {
+			return fail(400, { error: 'Max size must be greater than 0.' });
+		}
+
 		const hasInvalidSizeRange = conditions.some(
 			(c) =>
 				c.type === 'size' &&
@@ -145,6 +156,27 @@ export const actions: Actions = {
 		);
 		if (hasInvalidSizeRange) {
 			return fail(400, { error: 'Max size must be greater than min size.' });
+		}
+
+		const hasInvalidYearValue = conditions.some(
+			(c) =>
+				c.type === 'year' &&
+				((c.years?.minYear != null && c.years.minYear <= 0) ||
+					(c.years?.maxYear != null && c.years.maxYear <= 0))
+		);
+		if (hasInvalidYearValue) {
+			return fail(400, { error: 'Year values must be greater than zero.' });
+		}
+
+		const hasInvalidYearRange = conditions.some(
+			(c) =>
+				c.type === 'year' &&
+				c.years?.minYear != null &&
+				c.years?.maxYear != null &&
+				c.years.maxYear < c.years.minYear
+		);
+		if (hasInvalidYearRange) {
+			return fail(400, { error: 'Max year must be greater than or equal to min year.' });
 		}
 
 		// Check layer permission

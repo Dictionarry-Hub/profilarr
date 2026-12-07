@@ -17,6 +17,9 @@ import { sortConditions } from '#shared/pcd/conditions.ts';
 
 const BYTES_PER_GB = 1024 * 1024 * 1024;
 const SIZE_GB_DECIMALS = 2;
+const UNBOUNDED_MAX_SIZE_GB = 100000;
+const UNBOUNDED_MIN_YEAR = 1900;
+const UNBOUNDED_MAX_YEAR = 2100;
 
 function bytesToGb(value: number | null): number {
 	if (value == null) return 0;
@@ -180,9 +183,12 @@ function transformCondition(
 		case 'size': {
 			const size = condition.size;
 			if (!size) return null;
+			const min = bytesToGb(size.minBytes);
+			const defaultMax = Math.max(UNBOUNDED_MAX_SIZE_GB, min + 1);
+			const max = size.maxBytes == null ? defaultMax : bytesToGb(size.maxBytes);
 			spec.fields = [
-				{ name: 'min', value: bytesToGb(size.minBytes) },
-				{ name: 'max', value: bytesToGb(size.maxBytes) }
+				{ name: 'min', value: min },
+				{ name: 'max', value: max }
 			];
 			break;
 		}
@@ -190,9 +196,13 @@ function transformCondition(
 		case 'year': {
 			const years = condition.years;
 			if (!years) return null;
+			const maxYear = years.maxYear;
+			const defaultMin = maxYear != null && maxYear < UNBOUNDED_MIN_YEAR ? 1 : UNBOUNDED_MIN_YEAR;
+			const min = years.minYear ?? defaultMin;
+			const max = maxYear ?? Math.max(UNBOUNDED_MAX_YEAR, min);
 			spec.fields = [
-				{ name: 'min', value: years.minYear ?? 0 },
-				{ name: 'max', value: years.maxYear ?? 0 }
+				{ name: 'min', value: min },
+				{ name: 'max', value: max }
 			];
 			break;
 		}
