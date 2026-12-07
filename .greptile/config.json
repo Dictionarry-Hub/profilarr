@@ -1,0 +1,22 @@
+{
+	"strictness": 2,
+	"commentTypes": ["logic", "syntax"],
+	"hideFooter": true,
+	"shouldUpdateDescription": false,
+	"confidenceScoreSection": {
+		"included": true
+	},
+	"summarySection": {
+		"included": false
+	},
+	"sequenceDiagramSection": {
+		"included": false
+	},
+	"issuesTableSection": {
+		"included": true,
+		"collapsible": false,
+		"defaultOpen": true
+	},
+	"autoReview": ["open", "push"],
+	"ignorePatterns": "pnpm-lock.yaml\nsrc/lib/shared/api/types.ts\n*.snap"
+}

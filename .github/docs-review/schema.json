@@ -1,19 +1,11 @@
 {
 	"type": "object",
 	"additionalProperties": false,
-	"required": ["status", "covered_by", "findings"],
+	"required": ["status", "findings"],
 	"properties": {
 		"status": {
 			"type": "string",
-			"enum": ["not_applicable", "covered", "gaps"]
-		},
-		"covered_by": {
-			"type": "array",
-			"maxItems": 10,
-			"items": {
-				"type": "string"
-			},
-			"description": "Test files that exercise the change, relative to the repository root"
+			"enum": ["not_affected", "up_to_date", "needs_update", "could_not_check"]
 		},
 		"findings": {
 			"type": "array",
@@ -25,7 +17,7 @@
 				"properties": {
 					"file": {
 						"type": "string",
-						"description": "Path of the untested code, relative to the repository root"
+						"description": "Path relative to website/, e.g. src/routes/(docs)/deploy/sync/+page.svx"
 					},
 					"line": {
 						"type": "integer",
@@ -34,12 +26,12 @@
 					"title": {
 						"type": "string",
 						"maxLength": 60,
-						"description": "A few words naming the problem"
+						"description": "Short name for the doc mismatch"
 					},
 					"problem": {
 						"type": "string",
-						"maxLength": 300,
-						"description": "One sentence: what is wrong and why it matters"
+						"maxLength": 260,
+						"description": "One concise sentence explaining what contradicts or is missing"
 					}
 				}
 			}
