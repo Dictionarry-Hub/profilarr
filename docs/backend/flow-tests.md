@@ -132,7 +132,8 @@ test.use({
   misbehave on purpose. `authelia` runs Authelia in a container. Each entry
   lists the features it `supports`.
 - **Reverse proxies.** `helpers/proxy/proxies.ts` lists them. `fake` can
-  serve HTTPS, change request headers, cap response header size, or fail.
+  serve HTTPS, change request headers, cap response header size, normalize
+  encoded slashes (`%2F`), or fail.
   `traefik`, `nginx-proxy-manager` and `swag` run the real proxy in a
   container. Each entry lists the options it `supports`. Entries marked
   `originOnly` only run in the origin scenarios, not in every proxied
