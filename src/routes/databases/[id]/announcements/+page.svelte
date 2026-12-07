@@ -129,8 +129,9 @@
 
 			<svelte:fragment slot="cell" let:row let:column>
 				{#if column.key === 'title'}
-					<span class="text-sm font-medium text-neutral-900 dark:text-neutral-100">{row.title}</span
-					>
+					<span class="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+						{row.title}
+					</span>
 					{#if row.link}
 						<a
 							href={row.link}

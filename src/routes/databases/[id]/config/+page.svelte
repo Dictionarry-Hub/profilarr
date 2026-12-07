@@ -341,9 +341,9 @@
 
 				<!-- README -->
 				<div class="space-y-1">
-					<span class="block text-sm font-medium text-neutral-700 dark:text-neutral-300"
-						>README</span
-					>
+					<span class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+						README
+					</span>
 					<p class="text-xs text-neutral-500 dark:text-neutral-400">
 						Documentation for your database
 					</p>

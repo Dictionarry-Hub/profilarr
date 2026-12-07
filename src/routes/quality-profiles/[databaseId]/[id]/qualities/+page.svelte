@@ -726,8 +726,10 @@
 										<Label
 											customVariant="bg-white text-neutral-700 shadow-sm dark:bg-neutral-900 dark:text-neutral-300 dark:shadow-black/10"
 											size="sm"
-											rounded="md">{member.name}</Label
+											rounded="md"
 										>
+											{member.name}
+										</Label>
 									{/each}
 								</div>
 							{/if}
@@ -846,8 +848,10 @@
 								<Label
 									customVariant="bg-white text-neutral-700 shadow-sm dark:bg-neutral-900 dark:text-neutral-300 dark:shadow-black/10"
 									size="sm"
-									rounded="md">{member.name}</Label
+									rounded="md"
 								>
+									{member.name}
+								</Label>
 							{/each}
 						</div>
 					{/if}

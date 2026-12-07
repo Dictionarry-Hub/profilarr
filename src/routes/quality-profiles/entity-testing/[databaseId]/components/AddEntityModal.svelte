@@ -239,8 +239,10 @@
 					TMDB API key not configured. Please add your API key in
 					<a
 						href="/settings/general"
-						class="font-medium text-accent-600 hover:underline dark:text-accent-400">Settings</a
+						class="font-medium text-accent-600 hover:underline dark:text-accent-400"
 					>
+						Settings
+					</a>
 					to search for movies and TV series.
 				</p>
 			</div>

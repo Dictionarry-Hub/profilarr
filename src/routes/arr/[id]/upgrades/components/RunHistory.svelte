@@ -359,9 +359,9 @@
 								? 'cursor-help'
 								: ''}"
 						>
-							<span class={row.results.successful > 0 ? 'text-green-600 dark:text-green-400' : ''}
-								>{row.results.successful}</span
-							>
+							<span class={row.results.successful > 0 ? 'text-green-600 dark:text-green-400' : ''}>
+								{row.results.successful}
+							</span>
 
 							upgraded
 
@@ -378,9 +378,9 @@
 			<div class="space-y-3 p-6">
 				<!-- Config -->
 				<div class="flex">
-					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-						>Config</span
-					>
+					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+						Config
+					</span>
 					<span class="text-sm text-neutral-900 dark:text-neutral-100">
 						Schedule: {formatSchedule(row.config.cron)} | Mode: {formatFilterMode(
 							row.config.filterMode
@@ -390,9 +390,9 @@
 
 				<!-- Library -->
 				<div class="flex">
-					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-						>Library</span
-					>
+					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+						Library
+					</span>
 
 					<span class="text-sm text-neutral-900 dark:text-neutral-100">
 						<span class="font-mono">{row.library.totalItems.toLocaleString()}</span>
@@ -408,9 +408,9 @@
 
 				<!-- Filter -->
 				<div class="flex">
-					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-						>Filter</span
-					>
+					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+						Filter
+					</span>
 
 					<span class="text-sm text-neutral-900 dark:text-neutral-100">
 						"{row.filter.name}"
@@ -425,9 +425,9 @@
 
 				<!-- Selection -->
 				<div class="flex">
-					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-						>Selection</span
-					>
+					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+						Selection
+					</span>
 
 					<span class="text-sm text-neutral-900 dark:text-neutral-100">
 						{formatMethod(row.selection.method)}
@@ -438,9 +438,9 @@
 
 				<!-- Results -->
 				<div class="flex">
-					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400"
-						>Results</span
-					>
+					<span class="w-24 shrink-0 text-sm font-medium text-neutral-500 dark:text-neutral-400">
+						Results
+					</span>
 
 					<span class="text-sm text-neutral-900 dark:text-neutral-100">
 						{#if row.config.dryRun}
@@ -448,20 +448,24 @@
 							<span
 								class="{row.results.successful > 0
 									? 'text-green-600 dark:text-green-400'
-									: ''} font-mono">{row.results.successful}</span
-							> upgrades found
+									: ''} font-mono"
+							>
+								{row.results.successful}
+							</span> upgrades found
 						{:else}
 							<span class="font-mono">{row.results.searchesTriggered}</span> searches triggered,
 							<span
 								class="{row.results.successful > 0
 									? 'text-green-600 dark:text-green-400'
-									: ''} font-mono">{row.results.successful}</span
-							> grabbed
+									: ''} font-mono"
+							>
+								{row.results.successful}
+							</span> grabbed
 						{/if}
 						{#if row.results.failed > 0}
-							<span class="font-mono text-red-600 dark:text-red-400"
-								>, {row.results.failed} failed</span
-							>
+							<span class="font-mono text-red-600 dark:text-red-400">
+								, {row.results.failed} failed
+							</span>
 						{/if}
 					</span>
 				</div>
@@ -497,9 +501,9 @@
 									{#if item.original.type === 'movie'}
 										<Badge variant="neutral" mono>{item.original.score.toLocaleString()}</Badge>
 									{:else}
-										<span class="text-xs text-neutral-500"
-											>{item.original.episodes?.length ?? 0} episodes</span
-										>
+										<span class="text-xs text-neutral-500">
+											{item.original.episodes?.length ?? 0} episodes
+										</span>
 									{/if}
 								{:else if column.key === 'upgrade'}
 									{#if item.upgrades.length > 0}
@@ -518,9 +522,9 @@
 											{delta >= 0 ? '+' : ''}{delta.toLocaleString()}
 										</Badge>
 									{:else if item.upgrades.length > 0}
-										<Badge variant="success" mono
-											>{item.upgrades.length} grab{item.upgrades.length > 1 ? 's' : ''}</Badge
-										>
+										<Badge variant="success" mono>
+											{item.upgrades.length} grab{item.upgrades.length > 1 ? 's' : ''}
+										</Badge>
 									{:else}
 										<span class="text-neutral-400">—</span>
 									{/if}
@@ -550,8 +554,9 @@
 										<div class="flex gap-2">
 											<span
 												class="w-16 shrink-0 text-xs font-medium text-neutral-500 dark:text-neutral-400"
-												>Current:</span
 											>
+												Current:
+											</span>
 											<span
 												class="truncate font-mono text-xs text-neutral-700 dark:text-neutral-300"
 												title={item.original.fileName}
@@ -584,8 +589,9 @@
 											<div class="flex gap-2">
 												<span
 													class="w-16 shrink-0 text-xs font-medium text-emerald-600 dark:text-emerald-400"
-													>Upgrade:</span
 												>
+													Upgrade:
+												</span>
 												<span
 													class="truncate font-mono text-xs text-neutral-700 dark:text-neutral-300"
 													title={u.release}

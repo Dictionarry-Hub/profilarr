@@ -56,9 +56,9 @@
 	<div
 		class="flex flex-wrap items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-3 py-2 dark:border-neutral-700/60 dark:bg-neutral-900"
 	>
-		<Label variant={langVariant} customVariant={langCustomVariant} size="sm" rounded="md" mono
-			>{langLabel}</Label
-		>
+		<Label variant={langVariant} customVariant={langCustomVariant} size="sm" rounded="md" mono>
+			{langLabel}
+		</Label>
 
 		<slot name="header"></slot>
 

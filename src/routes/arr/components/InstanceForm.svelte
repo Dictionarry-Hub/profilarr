@@ -476,9 +476,9 @@
 						Last check found version {instance.detected_version}{#if instance.detected_api}, API {instance.detected_api}{/if}
 						({formatSmartDateTime(instance.detected_at, $serverTimezone, $dateFormat)}).
 						{#if isExperimentalVersion(instance)}
-							<span class="text-blue-700 dark:text-blue-300"
-								>Sonarr v5 support is experimental.</span
-							>
+							<span class="text-blue-700 dark:text-blue-300">
+								Sonarr v5 support is experimental.
+							</span>
 						{/if}
 					{:else}
 						Version not checked yet. Test the connection or run a sync.
@@ -577,12 +577,12 @@
 					{#if cleanupEnabled}
 						<!-- Schedule -->
 						<div class="col-span-2 md:col-span-1 md:flex md:items-center md:gap-2">
-							<span class="mb-1 block text-sm text-neutral-500 md:hidden dark:text-neutral-400"
-								>Schedule</span
-							>
-							<span class="hidden text-sm text-neutral-500 md:inline dark:text-neutral-400"
-								>Schedule:</span
-							>
+							<span class="mb-1 block text-sm text-neutral-500 md:hidden dark:text-neutral-400">
+								Schedule
+							</span>
+							<span class="hidden text-sm text-neutral-500 md:inline dark:text-neutral-400">
+								Schedule:
+							</span>
 							<CronInput
 								bind:value={cronInputValue}
 								fixed={true}
@@ -600,25 +600,24 @@
 									{#if cleanupTimeUntilNext !== null && cleanupTimeUntilNext <= 0}
 										<span
 											class="rounded bg-green-100 px-1.5 py-0.5 font-medium text-green-700 dark:bg-green-900/50 dark:text-green-400"
-											>Ready</span
 										>
+											Ready
+										</span>
 									{:else if cleanupTimeUntilNext !== null}
 										<span>
 											Next: <span
 												class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-												>{formatTimeRemaining(cleanupTimeUntilNext)}</span
 											>
+												{formatTimeRemaining(cleanupTimeUntilNext)}
+											</span>
 										</span>
 									{/if}
 									<span>
 										Last: <span
 											class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-											>{formatSmartDateTime(
-												cleanupSettings.lastRunAt,
-												$serverTimezone,
-												$dateFormat
-											)}</span
 										>
+											{formatSmartDateTime(cleanupSettings.lastRunAt, $serverTimezone, $dateFormat)}
+										</span>
 									</span>
 								</div>
 							{/if}

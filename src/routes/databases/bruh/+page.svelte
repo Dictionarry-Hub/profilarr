@@ -95,9 +95,9 @@
 			class="flex flex-wrap items-center justify-center gap-4 text-center text-neutral-600 dark:text-neutral-400"
 		>
 			<p>
-				You need to link a <strong class="text-neutral-900 dark:text-neutral-50"
-					>GitHub repository</strong
-				>
+				You need to link a <strong class="text-neutral-900 dark:text-neutral-50">
+					GitHub repository
+				</strong>
 			</p>
 			<a
 				href="/databases/new?name={encodeURIComponent(

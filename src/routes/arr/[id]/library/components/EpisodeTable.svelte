@@ -73,9 +73,9 @@
 	<svelte:fragment slot="expanded" let:row>
 		<div class="flex flex-col gap-2 px-4 py-2">
 			{#if row.fileName}
-				<code class="font-mono text-xs break-all text-neutral-600 dark:text-neutral-400"
-					>{row.fileName}</code
-				>
+				<code class="font-mono text-xs break-all text-neutral-600 dark:text-neutral-400">
+					{row.fileName}
+				</code>
 			{/if}
 
 			{#if row.scoreBreakdown.length > 0}

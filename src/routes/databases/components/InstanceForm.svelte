@@ -195,21 +195,21 @@
 									{/if}
 									<span class="flex items-center gap-1">
 										<Star size={12} />
-										<code style="font-family: var(--font-code)"
-											>{repoInfo.stars.toLocaleString()}</code
-										>
+										<code style="font-family: var(--font-code)">
+											{repoInfo.stars.toLocaleString()}
+										</code>
 									</span>
 									<span class="flex items-center gap-1">
 										<GitFork size={12} />
-										<code style="font-family: var(--font-code)"
-											>{repoInfo.forks.toLocaleString()}</code
-										>
+										<code style="font-family: var(--font-code)">
+											{repoInfo.forks.toLocaleString()}
+										</code>
 									</span>
 									<span class="flex items-center gap-1">
 										<CircleDot size={12} />
-										<code style="font-family: var(--font-code)"
-											>{repoInfo.openIssues.toLocaleString()}</code
-										>
+										<code style="font-family: var(--font-code)">
+											{repoInfo.openIssues.toLocaleString()}
+										</code>
 									</span>
 								</div>
 							</div>

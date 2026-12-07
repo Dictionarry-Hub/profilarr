@@ -272,9 +272,9 @@
 							>
 								{#each mobileSecondaryColumns as column, colIndex}
 									<div class="flex items-center justify-between gap-4 text-sm">
-										<span class="shrink-0 text-neutral-500 dark:text-neutral-400"
-											>{column.header}</span
-										>
+										<span class="shrink-0 text-neutral-500 dark:text-neutral-400">
+											{column.header}
+										</span>
 										<span class="min-w-0 text-right text-neutral-700 dark:text-neutral-300">
 											<slot
 												name="cell"

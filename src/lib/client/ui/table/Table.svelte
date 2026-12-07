@@ -228,9 +228,9 @@
 						<div class="space-y-2 border-t border-neutral-200 px-4 py-3 dark:border-neutral-700/60">
 							{#each columns.slice(1) as column, colIndex}
 								<div class="flex items-center justify-between gap-4 text-sm">
-									<span class="shrink-0 text-neutral-500 dark:text-neutral-400"
-										>{column.header}</span
-									>
+									<span class="shrink-0 text-neutral-500 dark:text-neutral-400">
+										{column.header}
+									</span>
 									<span class="min-w-0 text-right text-neutral-700 dark:text-neutral-300">
 										{#if column.cell}
 											{@const rendered = column.cell(row)}

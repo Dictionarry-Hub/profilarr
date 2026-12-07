@@ -383,23 +383,23 @@
 			<div class="font-medium text-neutral-900 dark:text-neutral-100">Format Strings</div>
 			<p class="mt-1">
 				Format strings control how Radarr names movie files and folders. Use tokens like
-				<code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800"
-					>{'{Movie Title}'}</code
-				>
+				<code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800">
+					{'{Movie Title}'}
+				</code>
 				and
-				<code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800"
-					>{'{Release Year}'}</code
-				>
+				<code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800">
+					{'{Release Year}'}
+				</code>
 				to build your naming pattern.
 			</p>
 		</div>
 		<div>
 			<div class="font-medium text-neutral-900 dark:text-neutral-100">Token Autocomplete</div>
 			<p class="mt-1">
-				Type <code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800"
-					>{'{'}</code
-				> in any format field to open the token picker. Filter by typing, then use arrow keys and Enter
-				or click to insert.
+				Type <code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800">
+					{'{'}
+				</code> in any format field to open the token picker. Filter by typing, then use arrow keys and
+				Enter or click to insert.
 			</p>
 		</div>
 		<div>

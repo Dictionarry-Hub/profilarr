@@ -112,14 +112,14 @@
 						<Label variant="secondary" size="sm" rounded="md">Naming: {row.namingConfigName}</Label>
 					{/if}
 					{#if row.qualityDefinitionsConfigName}
-						<Label variant="secondary" size="sm" rounded="md"
-							>Quality Definitions: {row.qualityDefinitionsConfigName}</Label
-						>
+						<Label variant="secondary" size="sm" rounded="md">
+							Quality Definitions: {row.qualityDefinitionsConfigName}
+						</Label>
 					{/if}
 					{#if row.mediaSettingsConfigName}
-						<Label variant="secondary" size="sm" rounded="md"
-							>Media Settings: {row.mediaSettingsConfigName}</Label
-						>
+						<Label variant="secondary" size="sm" rounded="md">
+							Media Settings: {row.mediaSettingsConfigName}
+						</Label>
 					{/if}
 				</div>
 			{:else}
@@ -127,21 +127,21 @@
 			{/if}
 		{:else if column.key === 'upgrades'}
 			<div class="flex justify-center">
-				<Label variant={row.upgradeEnabled ? 'success' : 'secondary'} size="sm" rounded="md"
-					>{row.upgradeEnabled ? 'On' : 'Off'}</Label
-				>
+				<Label variant={row.upgradeEnabled ? 'success' : 'secondary'} size="sm" rounded="md">
+					{row.upgradeEnabled ? 'On' : 'Off'}
+				</Label>
 			</div>
 		{:else if column.key === 'renames'}
 			<div class="flex justify-center">
-				<Label variant={row.renameEnabled ? 'success' : 'secondary'} size="sm" rounded="md"
-					>{row.renameEnabled ? 'On' : 'Off'}</Label
-				>
+				<Label variant={row.renameEnabled ? 'success' : 'secondary'} size="sm" rounded="md">
+					{row.renameEnabled ? 'On' : 'Off'}
+				</Label>
 			</div>
 		{:else if column.key === 'cleanup'}
 			<div class="flex justify-center">
-				<Label variant={row.cleanupEnabled ? 'success' : 'secondary'} size="sm" rounded="md"
-					>{row.cleanupEnabled ? 'On' : 'Off'}</Label
-				>
+				<Label variant={row.cleanupEnabled ? 'success' : 'secondary'} size="sm" rounded="md">
+					{row.cleanupEnabled ? 'On' : 'Off'}
+				</Label>
 			</div>
 		{/if}
 	</svelte:fragment>

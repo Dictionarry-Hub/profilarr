@@ -272,18 +272,18 @@
 							>
 								<HardDrive size={12} class="text-blue-500" />
 								<span class="text-neutral-500 dark:text-neutral-400">Source</span>
-								<span class="font-medium text-neutral-800 dark:text-neutral-100"
-									>{evaluation.parsed.source}</span
-								>
+								<span class="font-medium text-neutral-800 dark:text-neutral-100">
+									{evaluation.parsed.source}
+								</span>
 							</span>
 							<span
 								class="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700/60 dark:bg-neutral-800/50"
 							>
 								<Layers size={12} class="text-indigo-500" />
 								<span class="text-neutral-500 dark:text-neutral-400">Resolution</span>
-								<span class="font-medium text-neutral-800 dark:text-neutral-100"
-									>{evaluation.parsed.resolution}</span
-								>
+								<span class="font-medium text-neutral-800 dark:text-neutral-100">
+									{evaluation.parsed.resolution}
+								</span>
 							</span>
 							{#if evaluation.parsed.modifier !== 'None'}
 								<span
@@ -291,9 +291,9 @@
 								>
 									<Tag size={12} class="text-amber-500" />
 									<span class="text-neutral-500 dark:text-neutral-400">Modifier</span>
-									<span class="font-medium text-neutral-800 dark:text-neutral-100"
-										>{evaluation.parsed.modifier}</span
-									>
+									<span class="font-medium text-neutral-800 dark:text-neutral-100">
+										{evaluation.parsed.modifier}
+									</span>
 								</span>
 							{/if}
 							{#if evaluation.parsed.releaseGroup}
@@ -302,9 +302,9 @@
 								>
 									<Users size={12} class="text-teal-500" />
 									<span class="text-neutral-500 dark:text-neutral-400">Group</span>
-									<span class="font-medium text-neutral-800 dark:text-neutral-100"
-										>{evaluation.parsed.releaseGroup}</span
-									>
+									<span class="font-medium text-neutral-800 dark:text-neutral-100">
+										{evaluation.parsed.releaseGroup}
+									</span>
 								</span>
 							{/if}
 							{#if evaluation.parsed.edition}
@@ -313,9 +313,9 @@
 								>
 									<Bookmark size={12} class="text-orange-500" />
 									<span class="text-neutral-500 dark:text-neutral-400">Edition</span>
-									<span class="font-medium text-neutral-800 dark:text-neutral-100"
-										>{evaluation.parsed.edition}</span
-									>
+									<span class="font-medium text-neutral-800 dark:text-neutral-100">
+										{evaluation.parsed.edition}
+									</span>
 								</span>
 							{/if}
 							{#if evaluation.parsed.languages.length > 0}
@@ -324,12 +324,12 @@
 								>
 									<Earth size={12} class="text-emerald-500" />
 									<span class="text-neutral-500 dark:text-neutral-400">Languages</span>
-									<span class="font-medium text-neutral-800 dark:text-neutral-100"
-										>{evaluation.parsed.languages.join(', ')}</span
-									>
-									<span class="text-[10px] text-neutral-400 dark:text-neutral-500"
-										>({evaluation.parsed.languageSource})</span
-									>
+									<span class="font-medium text-neutral-800 dark:text-neutral-100">
+										{evaluation.parsed.languages.join(', ')}
+									</span>
+									<span class="text-[10px] text-neutral-400 dark:text-neutral-500">
+										({evaluation.parsed.languageSource})
+									</span>
 								</span>
 							{/if}
 						</div>
@@ -343,9 +343,9 @@
 						{#if !numericProfileId}
 							<span class="text-neutral-400 italic">Select a quality profile to see scores.</span>
 						{:else if matchingFormats.length === 0}
-							<span class="text-neutral-400 italic"
-								>No custom formats matched with non-zero scores.</span
-							>
+							<span class="text-neutral-400 italic">
+								No custom formats matched with non-zero scores.
+							</span>
 						{:else}
 							<div class="flex flex-wrap gap-2">
 								{#each matchingFormats as cf}

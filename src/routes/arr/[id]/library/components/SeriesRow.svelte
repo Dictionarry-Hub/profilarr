@@ -105,19 +105,19 @@
 		<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300">-</span>
 	{/if}
 {:else if column.key === 'sizeOnDisk'}
-	<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300"
-		>{formatSize(row.sizeOnDisk)}</span
-	>
+	<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300">
+		{formatSize(row.sizeOnDisk)}
+	</span>
 {:else if column.key === 'dateAdded'}
-	<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300"
-		>{fmtDate(row.dateAdded)}</span
-	>
+	<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300">
+		{fmtDate(row.dateAdded)}
+	</span>
 {:else if column.key === 'firstAired'}
-	<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300"
-		>{fmtDate(row.firstAired)}</span
-	>
+	<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300">
+		{fmtDate(row.firstAired)}
+	</span>
 {:else if column.key === 'previousAiring'}
-	<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300"
-		>{fmtDate(row.previousAiring)}</span
-	>
+	<span class="font-mono text-xs text-neutral-700 dark:text-neutral-300">
+		{fmtDate(row.previousAiring)}
+	</span>
 {/if}
