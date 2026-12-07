@@ -1,0 +1,228 @@
+name: Docs Review
+
+# Potty: checks cross-repo user-facing docs on pull requests.
+# Runs automatically for the maintainer on non-draft PRs (open, ready, body edit),
+# and on `@potty review` comments on open PRs (including contributor forks).
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, ready_for_review, edited]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+env:
+  DOCS_REPO: Dictionarry-Hub/profilarr.com
+  DOCS_DEFAULT_BRANCH: develop
+
+jobs:
+  docs-review:
+    name: Docs Review
+    if: >-
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'santiagosayshey' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft &&
+      (github.event.action != 'edited' || github.event.changes.body != null)) ||
+      (github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.login == 'santiagosayshey' &&
+      startsWith(github.event.comment.body, '@potty review'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    concurrency:
+      group: potty-docs-review-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Resolve PR and docs ref
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          gh api "repos/$REPO/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          head_sha=$(jq -r '.head.sha' "$RUNNER_TEMP/pr.json")
+
+          docs_pr=$(jq -r '.body // ""' "$RUNNER_TEMP/pr.json" \
+            | grep -oE "github\.com/${DOCS_REPO}/pull/[0-9]+" \
+            | head -n 1 | grep -oE '[0-9]+$' || true)
+
+          if [ -n "$docs_pr" ]; then
+            website_ref="refs/pull/$docs_pr/head"
+            website_label="${DOCS_REPO} PR #$docs_pr"
+          else
+            website_ref="$DOCS_DEFAULT_BRANCH"
+            website_label="${DOCS_REPO} ${DOCS_DEFAULT_BRANCH}"
+          fi
+
+          if [ "$EVENT" = "pull_request" ]; then
+            config_ref="$head_sha"
+          else
+            config_ref=$(jq -r '.base.repo.default_branch' "$RUNNER_TEMP/pr.json")
+          fi
+
+          {
+            echo "pr=$PR"
+            echo "head_sha=$head_sha"
+            echo "config_ref=$config_ref"
+            echo "website_ref=$website_ref"
+            echo "website_label=$website_label"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check out develop
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Check out PR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.resolve.outputs.head_sha }}
+          path: pr-head
+          persist-credentials: false
+
+      - name: Check out review config
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.resolve.outputs.config_ref }}
+          path: review-config
+          sparse-checkout: |
+            .github/docs-review
+            .tool-versions
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Check out website docs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.DOCS_REPO }}
+          ref: ${{ steps.resolve.outputs.website_ref }}
+          path: website
+          persist-credentials: false
+
+      - name: Build prompt
+        id: prompt
+        env:
+          CONFIG: review-config/.github/docs-review
+          REPO: ${{ github.repository }}
+          PR: ${{ steps.resolve.outputs.pr }}
+          WEBSITE_LABEL: ${{ steps.resolve.outputs.website_label }}
+        run: |
+          prompt=$(cat "$CONFIG/prompt.md")
+          prompt=${prompt//\{REPO\}/$REPO}
+          prompt=${prompt//\{PR\}/$PR}
+          prompt=${prompt//\{DOCS_REPO\}/$DOCS_REPO}
+          prompt=${prompt//\{WEBSITE_REF\}/$WEBSITE_LABEL}
+          {
+            echo "prompt<<PROMPT_EOF"
+            echo "$prompt"
+            echo "PROMPT_EOF"
+            echo "schema=$(jq -c . "$CONFIG/schema.json")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run Potty
+        id: claude
+        uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: ${{ steps.prompt.outputs.prompt }}
+          claude_args: >-
+            --model claude-sonnet-5-5
+            --max-turns 25
+            --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*)"
+            --json-schema '${{ steps.prompt.outputs.schema }}'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: always()
+        with:
+          node-version-file: review-config/.tool-versions
+
+      # Rendered before the app token exists, so the token is never in the renderer's environment.
+      - name: Render comment
+        id: render
+        if: always()
+        env:
+          RESULT: ${{ steps.claude.outputs.structured_output }}
+          WEBSITE_LABEL: ${{ steps.resolve.outputs.website_label }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '%s' "$RESULT" > "$RUNNER_TEMP/result.json"
+          website_sha=""
+          if [ -d website/.git ]; then website_sha=$(git -C website rev-parse HEAD); fi
+          status=$(jq -r '.status // "could_not_check"' "$RUNNER_TEMP/result.json" 2>/dev/null || echo "could_not_check")
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+          WEBSITE_SHA="$website_sha" \
+            node --permission --allow-fs-read="$RUNNER_TEMP/result.json" --allow-fs-read="$PWD/website" \
+            review-config/.github/docs-review/render.ts "$RUNNER_TEMP/result.json" "$PWD/website" \
+            > "$RUNNER_TEMP/body.md"
+
+      - name: Get Potty app token
+        id: app-token
+        if: always()
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.POTTY_CLIENT_ID || vars.CLAUDE_REVIEW_CLIENT_ID }}
+          private-key: ${{ secrets.POTTY_PRIVATE_KEY || secrets.CLAUDE_REVIEW_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-pull-requests: write
+          permission-checks: write
+
+      - name: Post comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ steps.resolve.outputs.pr }}
+        run: |
+          previous=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.type == "Bot" and (.body | startswith("<!-- potty-docs-review -->"))) | .node_id')
+          for id in $previous; do
+            gh api graphql -f id="$id" \
+              -f query='mutation($id: ID!) { minimizeComment(input: {subjectId: $id, classifier: OUTDATED}) { clientMutationId } }' \
+              > /dev/null || echo "::warning::Could not hide earlier review comment $id"
+          done
+
+          gh api "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/body.md" > /dev/null
+
+      # Published directly against head_sha so both pull_request runs and
+      # `@potty review` issue_comment reruns update the PR's check status.
+      - name: Publish check run
+        if: always()
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ steps.resolve.outputs.head_sha }}
+          STATUS: ${{ steps.render.outputs.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$STATUS" = "not_affected" ] || [ "$STATUS" = "up_to_date" ]; then
+            conclusion="success"
+            title="User-facing docs look good"
+          elif [ "$STATUS" = "needs_update" ]; then
+            conclusion="failure"
+            title="User-facing docs need updates"
+          else
+            conclusion="failure"
+            title="Could not check user-facing docs"
+          fi
+
+          jq -n \
+            --arg name "Potty Docs Review" \
+            --arg head_sha "$HEAD_SHA" \
+            --arg conclusion "$conclusion" \
+            --arg details_url "$RUN_URL" \
+            --arg title "$title" \
+            --rawfile summary "$RUNNER_TEMP/body.md" \
+            '{name: $name, head_sha: $head_sha, status: "completed", conclusion: $conclusion, details_url: $details_url, output: {title: $title, summary: $summary}}' \
+            | gh api "repos/$REPO/check-runs" --input - > /dev/null
