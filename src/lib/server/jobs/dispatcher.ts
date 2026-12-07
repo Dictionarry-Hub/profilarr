@@ -59,8 +59,26 @@ class JobDispatcher {
 			while (true) {
 				const job = jobQueueQueries.claimNextDue();
 				if (!job) break;
-				await this.executeJob(job);
+				try {
+					await this.executeJob(job);
+				} catch (error) {
+					await logger.error(`Unexpected error executing job ${job.jobType}`, {
+						source: 'JobDispatcher',
+						meta: {
+							jobId: job.id,
+							jobType: job.jobType,
+							error: error instanceof Error ? error.message : String(error)
+						}
+					});
+				}
 			}
+		} catch (error) {
+			await logger.error('Job dispatcher loop failed', {
+				source: 'JobDispatcher',
+				meta: {
+					error: error instanceof Error ? error.message : String(error)
+				}
+			});
 		} finally {
 			this.running = false;
 			this.scheduleNextWake();
@@ -76,6 +94,7 @@ class JobDispatcher {
 				source: 'JobDispatcher',
 				meta: { jobId: job.id, jobType: job.jobType, displayName }
 			});
+			if (!jobQueueQueries.getById(job.id)) return;
 			jobQueueQueries.markFinished(job.id, 'failed');
 			jobRunHistoryQueries.create(
 				job.id,
@@ -131,6 +150,32 @@ class JobDispatcher {
 
 		const finishedAt = new Date().toISOString();
 		const durationMs = Date.now() - startMs;
+
+		// Skip history and queue updates if the queue row was removed while the job
+		// was running (e.g. its database or Arr instance was deleted).
+		if (!jobQueueQueries.getById(job.id)) {
+			await logger.debug(`Job finished after removal: ${job.jobType} (${result.status})`, {
+				source: 'JobDispatcher',
+				meta: {
+					jobId: job.id,
+					jobType: job.jobType,
+					displayName,
+					status: result.status,
+					durationMs,
+					error: result.error ?? null
+				}
+			});
+
+			jobEvents.emit({
+				type: 'job.finished',
+				jobId: job.id,
+				jobType: job.jobType,
+				displayLabel: getJobCompletedLabel(job.jobType),
+				status: result.status,
+				durationMs
+			});
+			return;
+		}
 
 		jobRunHistoryQueries.create(
 			job.id,
