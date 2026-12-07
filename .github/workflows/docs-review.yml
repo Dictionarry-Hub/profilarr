@@ -176,6 +176,7 @@ jobs:
           private-key: ${{ secrets.POTTY_PRIVATE_KEY || secrets.CLAUDE_REVIEW_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }}
           permission-pull-requests: write
+          permission-checks: write
 
       - name: Post comment
         if: always()
@@ -194,13 +195,34 @@ jobs:
 
           gh api "repos/$REPO/issues/$PR/comments" -F "body=@$RUNNER_TEMP/body.md" > /dev/null
 
-      - name: Enforce docs check
+      # Published directly against head_sha so both pull_request runs and
+      # `@potty review` issue_comment reruns update the PR's check status.
+      - name: Publish check run
         if: always()
         env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ steps.resolve.outputs.head_sha }}
           STATUS: ${{ steps.render.outputs.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$STATUS" = "not_affected" ] || [ "$STATUS" = "up_to_date" ]; then
-            exit 0
+            conclusion="success"
+            title="User-facing docs look good"
+          elif [ "$STATUS" = "needs_update" ]; then
+            conclusion="failure"
+            title="User-facing docs need updates"
+          else
+            conclusion="failure"
+            title="Could not check user-facing docs"
           fi
-          echo "::error::Docs Review failed with status: $STATUS"
-          exit 1
+
+          jq -n \
+            --arg name "Potty Docs Review" \
+            --arg head_sha "$HEAD_SHA" \
+            --arg conclusion "$conclusion" \
+            --arg details_url "$RUN_URL" \
+            --arg title "$title" \
+            --rawfile summary "$RUNNER_TEMP/body.md" \
+            '{name: $name, head_sha: $head_sha, status: "completed", conclusion: $conclusion, details_url: $details_url, output: {title: $title, summary: $summary}}' \
+            | gh api "repos/$REPO/check-runs" --input - > /dev/null

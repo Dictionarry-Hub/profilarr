@@ -84,6 +84,28 @@ test('model text cannot inject HTML, markdown links, newlines, or mentions', () 
 	expect(comment).not.toContain('https://evil.example');
 });
 
+test('malformed file paths cannot break out of backticks or inject mentions', async () => {
+	const websiteDir = await mkdtemp(join(tmpdir(), 'potty-malformed-'));
+	try {
+		const comment = renderComment(
+			{
+				status: 'needs_update',
+				findings: [
+					finding({ file: 'src/`@someone`<b>bad</b>.svx', line: 3 }),
+					finding({ file: 'src/a.svx\n@injected', line: 4 })
+				]
+			},
+			{ ...baseEnv, websiteDir }
+		);
+
+		expect(comment).toContain("(`src/'@\u200bsomeone'&lt;b&gt;bad&lt;/b&gt;.svx:3`)");
+		expect(comment).toContain('(docs):');
+		expect(comment).not.toContain('@injected');
+	} finally {
+		await rm(websiteDir, { recursive: true, force: true });
+	}
+});
+
 test('non-existent website files render as plain code instead of broken links', async () => {
 	const websiteDir = await mkdtemp(join(tmpdir(), 'potty-website-'));
 	try {

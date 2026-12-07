@@ -45,6 +45,7 @@ function clean(text: string): string {
 }
 
 function safeFilePath(raw: string): string | null {
+	if (/[\r\n\0]/.test(raw)) return null;
 	const cleaned = normalize(raw.replace(/^\/+/, '').replace(/^website\//, ''));
 	if (!cleaned || cleaned === '.' || cleaned.startsWith('..') || cleaned.includes('://')) {
 		return null;
@@ -62,13 +63,14 @@ function encodePath(file: string): string {
 function formatLocation(finding: Finding, env: Env): string {
 	const rel = safeFilePath(finding.file);
 	if (!rel) return 'docs';
+	const display = clean(rel);
 	const exists = !env.websiteDir || existsSync(join(env.websiteDir, rel));
 	if (exists && env.websiteSha && env.docsRepo) {
 		const encoded = encodePath(rel);
 		const url = `https://github.com/${env.docsRepo}/blob/${env.websiteSha}/${encoded}#L${finding.line}`;
-		return `[${rel}:${finding.line}](${url})`;
+		return `[${display}:${finding.line}](${url})`;
 	}
-	return `\`${rel}:${finding.line}\``;
+	return `\`${display}:${finding.line}\``;
 }
 
 export function renderComment(result: Result | undefined, env: Env): string {
