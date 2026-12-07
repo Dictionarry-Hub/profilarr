@@ -58,7 +58,7 @@
 		"@lucide/svelte": "1.61.0",
 		"@sveltejs/kit": "3.1.0",
 		"bcryptjs": "3.0.3",
-		"croner": "10.0.1",
+		"croner": "11.0.0",
 		"jose": "6.2.13",
 		"js-yaml": "5.5.0",
 		"kysely": "0.27.6",
