@@ -144,6 +144,8 @@ export interface WebhookConfig {
 export interface TelegramConfig {
 	bot_token: string;
 	chat_id: string;
+	/** Forum topic to post in; unset posts to the chat itself (General in a forum) */
+	message_thread_id?: number;
 	api_base_url?: string;
 }
 
