@@ -147,15 +147,22 @@ export const actions: Actions = {
 		} else if (service.service_type === 'telegram') {
 			const botToken = formData.get('bot_token') as string;
 			const chatId = formData.get('chat_id') as string;
+			const topicId = String(formData.get('message_thread_id') ?? '').trim();
 
 			if (!chatId) {
 				return fail(400, { error: 'Chat ID is required for Telegram' });
 			}
 
+			if (topicId && !/^[1-9]\d*$/.test(topicId)) {
+				return fail(400, { error: 'Topic ID must be a positive whole number' });
+			}
+
 			config = {
 				// Keep existing bot_token if new one not provided
 				bot_token: botToken || existingConfig.bot_token,
-				chat_id: chatId
+				chat_id: chatId,
+				// Not a secret, so the form sends it back and a blank field clears it
+				...(topicId && { message_thread_id: Number(topicId) })
 			};
 		}
 

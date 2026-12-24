@@ -44,8 +44,12 @@ export class TelegramNotifier {
 			text = text.slice(0, MAX_MESSAGE_LENGTH - 1) + '\u2026';
 		}
 
+		const topicId = this.config.message_thread_id;
+
 		return {
 			chat_id: this.config.chat_id,
+			// sendMessage rejects ID 1 (General); leaving the field out posts there
+			...(topicId && topicId !== 1 && { message_thread_id: topicId }),
 			text,
 			parse_mode: 'HTML'
 		};
