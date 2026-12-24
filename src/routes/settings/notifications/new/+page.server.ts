@@ -69,14 +69,20 @@ export const actions: Actions = {
 		} else if (serviceType === 'telegram') {
 			const botToken = formData.get('bot_token') as string;
 			const chatId = formData.get('chat_id') as string;
+			const topicId = String(formData.get('message_thread_id') ?? '').trim();
 
 			if (!botToken || !chatId) {
 				return fail(400, { error: 'Bot token and chat ID are required for Telegram' });
 			}
 
+			if (topicId && !/^[1-9]\d*$/.test(topicId)) {
+				return fail(400, { error: 'Topic ID must be a positive whole number' });
+			}
+
 			config = {
 				bot_token: botToken,
-				chat_id: chatId
+				chat_id: chatId,
+				...(topicId && { message_thread_id: Number(topicId) })
 			};
 		}
 

@@ -213,7 +213,8 @@ Quick ping via the Telegram Bot API. Title, message, and field blocks only.
 Section blocks are omitted. POSTs to
 `https://api.telegram.org/bot{token}/sendMessage` with HTML parse mode. Severity
 mapped to emoji prefix (✅/❌/⚠️/ℹ️). Messages truncated at 4096 chars.
-Config: `bot_token` (secret), `chat_id`.
+Config: `bot_token` (secret), `chat_id`, and optional `message_thread_id` to post
+into a forum topic. ID 1 (General) is sent without the field.
 
 ## Service Tiers
 
