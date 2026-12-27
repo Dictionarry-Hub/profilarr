@@ -169,11 +169,11 @@ Automated PR reviews are split into two checks:
 - **Potty (`Potty Docs Review`)** checks user-facing docs in
   `Dictionarry-Hub/profilarr.com` (or a companion `profilarr.com` PR linked in
   the PR body). It runs automatically on the maintainer's non-draft PRs (open,
-  ready for review, and description edits) and on any open PR when the
-  maintainer comments `@potty review`. Its prompt and renderer live in
-  `.github/docs-review/`. Potty publishes the `Potty Docs Review` check directly
-  on the PR head commit so both automatic runs and `@potty review` reruns update
-  the merge status.
+  new pushes, reopen, ready for review, and description edits) and on any open
+  PR when the maintainer comments `@potty review`. Its prompt and renderer live
+  in `.github/docs-review/`. Potty publishes the `Potty Docs Review` check
+  directly on the PR head commit so both automatic runs and `@potty review`
+  reruns update the merge status.
 
 **The PR title is the commit message.** Since we squash merge, the PR title
 becomes the single commit on `develop`. It must follow conventional commit
