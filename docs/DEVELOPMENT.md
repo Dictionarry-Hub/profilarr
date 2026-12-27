@@ -8,6 +8,7 @@ how to submit changes, see [CONTRIBUTING.md](CONTRIBUTING.md).
   - [Develop](#develop)
   - [Stable](#stable)
     - [Hotfixes](#hotfixes)
+  - [Roadmap Board](#roadmap-board)
 - [Versioning](#versioning)
 - [Examples](#examples)
   - [Adding a settings page](#adding-a-settings-page)
@@ -210,6 +211,36 @@ git push -u origin fix/sync-crash
 # Clean up
 git branch -d hotfix/v2.2.0-sync-crash
 ```
+
+### Roadmap Board
+
+The [Profilarr Roadmap](https://github.com/orgs/Dictionarry-Hub/projects/3)
+tracks issues and pull requests across five columns, kept in sync automatically
+by GitHub Actions (`scripts/roadmap-sync.ts`):
+
+- **Needs Triage**: newly opened issues (until `🔍 needs triage` is removed and
+  a native issue type is set) and newly opened or ready-for-review PRs (which
+  automatically receive `🔍 needs triage` if not assigned to the current
+  milestone).
+- **Backlog**: triaged open issues and PRs that are not assigned to the
+  earliest open semver milestone (`vX.Y.Z`), including items scheduled for a
+  future milestone.
+- **In Progress**: open issues and PRs assigned to the earliest open semver
+  milestone. Assigning the current milestone clears `🔍 needs triage`
+  automatically; removing it or moving to a future milestone returns the card
+  to `Backlog` (or `Needs Triage` if still untriaged).
+- **Testing**: PRs merged into `develop`. If a merged PR has no milestone, the
+  earliest open semver milestone is assigned automatically and `🔍 needs triage`
+  is cleared.
+- **Released**: terminal state for `Testing` cards whose milestone matches a
+  published `vX.Y.Z` release tag. Publishing a release moves matching `Testing`
+  cards to `Released` and closes the `vX.Y.Z` milestone without promoting
+  future-milestone `Backlog` items.
+
+Closed issues, closed unmerged PRs, and PRs converted to draft are removed from
+the board (reopening or marking ready for review re-adds them). Dependabot PRs,
+draft PRs, PRs merged into non-`develop` branches, and pinned meta-issue `#936`
+are excluded.
 
 ## Versioning
 
