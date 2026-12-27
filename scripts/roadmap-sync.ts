@@ -99,6 +99,7 @@ export interface GitHubClient {
 		item: ItemSnapshot | null;
 		openMilestones: MilestoneRef[];
 	}>;
+	hasPublishedRelease(tag: string): Promise<boolean>;
 	fetchProjectBoardItems(): Promise<ProjectBoardItem[]>;
 	fetchOpenMilestones(): Promise<MilestoneRef[]>;
 	executeActions(actions: readonly PlannedAction[]): Promise<void>;
@@ -174,7 +175,8 @@ function ensureProjectStatus(
 export function planItemSync(
 	item: ItemSnapshot,
 	currentMilestone: MilestoneRef | null,
-	eventAction?: string
+	eventAction?: string,
+	options?: { milestoneReleased?: boolean }
 ): PlannedAction[] {
 	if (isIgnoredAuthor(item.author)) return [];
 	if (item.kind === 'issue' && IGNORED_ISSUES.has(item.number)) return [];
@@ -211,9 +213,14 @@ export function planItemSync(
 
 	const isMerged = item.merged || item.state === 'MERGED';
 	if (isMerged) {
-		if (item.baseRefName !== 'develop') return [];
 		if (item.projectItem?.status === 'Released') {
 			return [];
+		}
+		if (item.baseRefName !== 'develop') {
+			if (item.projectItem) {
+				actions.push({ type: 'delete_project_item', itemId: item.projectItem.itemId });
+			}
+			return actions;
 		}
 
 		if (item.milestone === null && currentMilestone !== null) {
@@ -227,7 +234,9 @@ export function planItemSync(
 		if (item.labels.includes(TRIAGE_LABEL)) {
 			actions.push({ type: 'remove_label', number: item.number, label: TRIAGE_LABEL });
 		}
-		ensureProjectStatus(item.nodeId, item.projectItem, 'Testing', actions);
+		const targetStatus: StatusName =
+			item.milestone !== null && options?.milestoneReleased ? 'Released' : 'Testing';
+		ensureProjectStatus(item.nodeId, item.projectItem, targetStatus, actions);
 		return actions;
 	}
 
@@ -547,6 +556,17 @@ query FetchOpenMilestones($owner: String!, $repo: String!) {
 }
 `;
 
+const FETCH_RELEASE_BY_TAG_QUERY = `
+query FetchReleaseByTag($owner: String!, $repo: String!, $tag: String!) {
+  repository(owner: $owner, name: $repo) {
+    release(tagName: $tag) {
+      isDraft
+      isPrerelease
+    }
+  }
+}
+`;
+
 const ADD_PROJECT_ITEM_MUTATION = `
 mutation AddProjectItem($projectId: ID!, $contentId: ID!) {
   addProjectV2ItemById(input: { projectId: $projectId, contentId: $contentId }) {
@@ -765,6 +785,17 @@ export function createGitHubClient(options: {
 			};
 		},
 
+		async hasPublishedRelease(tag: string) {
+			const data = await graphql<{
+				repository: {
+					release: { isDraft: boolean; isPrerelease: boolean } | null;
+				} | null;
+			}>(FETCH_RELEASE_BY_TAG_QUERY, { owner, repo, tag });
+
+			const release = data.repository?.release;
+			return release !== null && release !== undefined && !release.isDraft && !release.isPrerelease;
+		},
+
 		async fetchProjectBoardItems() {
 			const items: ProjectBoardItem[] = [];
 			let cursor: string | null = null;
@@ -912,7 +943,18 @@ export async function syncItem(
 	if (!item) return [];
 
 	const currentMilestone = findCurrentMilestone(openMilestones);
-	const actions = planItemSync(item, currentMilestone, eventAction);
+	const milestoneTitle =
+		item.kind === 'pull_request' &&
+		(item.merged || item.state === 'MERGED') &&
+		item.baseRefName === 'develop' &&
+		item.projectItem?.status !== 'Released'
+			? (item.milestone?.title ?? null)
+			: null;
+	const milestoneReleased = milestoneTitle
+		? await client.hasPublishedRelease(milestoneTitle)
+		: false;
+
+	const actions = planItemSync(item, currentMilestone, eventAction, { milestoneReleased });
 	if (!options.dryRun && actions.length > 0) {
 		await client.executeActions(actions);
 	}

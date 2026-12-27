@@ -342,16 +342,56 @@ test('PR merged into develop without milestone assigns current milestone, clears
 	]);
 });
 
-test('PR merged into non-develop branch is ignored', () => {
-	const pr = makePullRequest({
+test('PR merged into non-develop branch removes stale board card and preserves Released', () => {
+	const offBoard = makePullRequest({
 		state: 'MERGED',
 		merged: true,
 		baseRefName: 'hotfix/v2.3.1',
 		milestone: null,
 		projectItem: null
 	});
+	expect(planItemSync(offBoard, CURRENT_MILESTONE, 'closed')).toStrictEqual([]);
 
-	expect(planItemSync(pr, CURRENT_MILESTONE, 'closed')).toStrictEqual([]);
+	const staleCard = makePullRequest({
+		state: 'MERGED',
+		merged: true,
+		baseRefName: 'hotfix/v2.3.1',
+		milestone: null,
+		projectItem: { itemId: 'PVTI_HF1', status: 'In Progress', isArchived: false }
+	});
+	expect(planItemSync(staleCard, CURRENT_MILESTONE, 'closed')).toStrictEqual([
+		{ type: 'delete_project_item', itemId: 'PVTI_HF1' }
+	]);
+
+	const alreadyReleased = makePullRequest({
+		state: 'MERGED',
+		merged: true,
+		baseRefName: 'hotfix/v2.3.1',
+		milestone: CURRENT_MILESTONE,
+		projectItem: { itemId: 'PVTI_REL1', status: 'Released', isArchived: false }
+	});
+	expect(planItemSync(alreadyReleased, CURRENT_MILESTONE, 'closed')).toStrictEqual([]);
+});
+
+test('PR merged into develop whose milestone already has a published release moves directly to Released', () => {
+	const pr = makePullRequest({
+		state: 'MERGED',
+		merged: true,
+		baseRefName: 'develop',
+		milestone: CURRENT_MILESTONE,
+		labels: [TRIAGE_LABEL],
+		projectItem: { itemId: 'PVTI_PR1', status: 'In Progress', isArchived: false }
+	});
+
+	expect(planItemSync(pr, FUTURE_MILESTONE, 'closed', { milestoneReleased: true })).toStrictEqual([
+		{ type: 'remove_label', number: pr.number, label: TRIAGE_LABEL },
+		{ type: 'set_status', status: 'Released', itemId: 'PVTI_PR1', contentId: pr.nodeId }
+	]);
+
+	expect(planItemSync(pr, FUTURE_MILESTONE, 'closed', { milestoneReleased: false })).toStrictEqual([
+		{ type: 'remove_label', number: pr.number, label: TRIAGE_LABEL },
+		{ type: 'set_status', status: 'Testing', itemId: 'PVTI_PR1', contentId: pr.nodeId }
+	]);
 });
 
 test('closed unmerged PR is deleted from the project board', () => {
@@ -819,6 +859,91 @@ test('syncItem and executeActions resolve added itemId, apply labels/milestones,
 				((call.body as { query?: string })?.query?.includes('DeleteProjectItem') ?? false)
 		)
 	).toBe(true);
+});
+
+test('syncItem checks published release for merged develop PRs and places shipped milestones in Released', async () => {
+	async function runCase(releaseNode: { isDraft: boolean; isPrerelease: boolean } | null) {
+		const mockFetch: typeof fetch = async (input, init) => {
+			const url = String(input);
+			const body = init?.body ? JSON.parse(String(init.body)) : null;
+
+			if (url.endsWith('/graphql')) {
+				const query = (body as { query: string }).query;
+				if (query.includes('FetchItemAndMilestones')) {
+					return new Response(
+						JSON.stringify({
+							data: {
+								node: {
+									__typename: 'PullRequest',
+									id: 'PR_shipped',
+									number: 1405,
+									state: 'MERGED',
+									merged: true,
+									isDraft: false,
+									baseRefName: 'develop',
+									author: { login: 'contributor' },
+									labels: { nodes: [{ name: TRIAGE_LABEL }] },
+									milestone: CURRENT_MILESTONE,
+									projectItems: {
+										nodes: [
+											{
+												id: 'PVTI_shipped',
+												isArchived: false,
+												project: { id: 'PVT_kwDOCjbMFM4BZB2H' },
+												fieldValueByName: { name: 'In Progress' }
+											}
+										]
+									}
+								},
+								repository: {
+									milestones: { nodes: [FUTURE_MILESTONE] }
+								}
+							}
+						}),
+						{ status: 200 }
+					);
+				}
+				if (query.includes('FetchReleaseByTag')) {
+					return new Response(
+						JSON.stringify({
+							data: {
+								repository: {
+									release: releaseNode
+								}
+							}
+						}),
+						{ status: 200 }
+					);
+				}
+			}
+
+			return new Response(JSON.stringify({ data: {} }), { status: 200 });
+		};
+
+		const client = createGitHubClient({
+			token: 'test-token',
+			owner: 'Dictionarry-Hub',
+			repo: 'profilarr',
+			fetchFn: mockFetch
+		});
+
+		return syncItem(client, 'PR_shipped', 'closed', { dryRun: true });
+	}
+
+	expect(await runCase({ isDraft: false, isPrerelease: false })).toStrictEqual([
+		{ type: 'remove_label', number: 1405, label: TRIAGE_LABEL },
+		{ type: 'set_status', status: 'Released', itemId: 'PVTI_shipped', contentId: 'PR_shipped' }
+	]);
+
+	expect(await runCase({ isDraft: true, isPrerelease: false })).toStrictEqual([
+		{ type: 'remove_label', number: 1405, label: TRIAGE_LABEL },
+		{ type: 'set_status', status: 'Testing', itemId: 'PVTI_shipped', contentId: 'PR_shipped' }
+	]);
+
+	expect(await runCase(null)).toStrictEqual([
+		{ type: 'remove_label', number: 1405, label: TRIAGE_LABEL },
+		{ type: 'set_status', status: 'Testing', itemId: 'PVTI_shipped', contentId: 'PR_shipped' }
+	]);
 });
 
 // ---------------------------------------------------------------------------
