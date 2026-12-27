@@ -169,7 +169,7 @@ jobs:
 
       - name: Get Potty app token
         id: app-token
-        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.POTTY_CLIENT_ID || vars.CLAUDE_REVIEW_CLIENT_ID }}
@@ -179,7 +179,7 @@ jobs:
           permission-checks: write
 
       - name: Post comment
-        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.render.outcome == 'success' && steps.app-token.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
@@ -198,7 +198,7 @@ jobs:
       # Published directly against head_sha so both pull_request runs and
       # `@potty review` issue_comment reruns update the PR's check status.
       - name: Publish check run
-        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.render.outcome == 'success' && steps.app-token.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
