@@ -204,6 +204,12 @@ issue or reach out on [Discord](https://discord.gg/2A89tXZMgA) first so we
 can discuss the approach. See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for the
 full development workflow.
 
+## 🗺️ Roadmap
+
+Planned work, active issues, and changes currently soaking on `develop` are
+tracked on the public
+[Profilarr Roadmap](https://github.com/orgs/Dictionarry-Hub/projects/3) board.
+
 ## ❤️ Support
 
 Every feature in Profilarr is free for everyone, and development will continue

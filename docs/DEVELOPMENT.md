@@ -62,10 +62,10 @@ go through the same feature branch → PR → squash merge flow as everything el
 This ensures all changes run through CI before landing. Active feature branches
 rebase onto `develop` to pick up these fixes.
 
-Before merging anything into a free `develop`, define the next release batch:
-target version, included PRs, whether it needs a soak, and what kind of fixes
-are allowed while it soaks. Use a local `.release-plan.md` scratch file if
-useful; it's ignored by git so the plan can change without repo churn.
+Before merging anything into a free `develop`, define the next release batch on
+the [Profilarr Roadmap](https://github.com/orgs/Dictionarry-Hub/projects/3)
+board and its GitHub milestone: target version, included PRs, whether it needs
+a soak, and what kind of fixes are allowed while it soaks.
 
 Once the batch is assembled, treat `develop` as that release candidate. Don't
 add unrelated work during the soak; it either fixes the current batch or waits
