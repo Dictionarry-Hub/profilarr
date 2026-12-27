@@ -1,13 +1,13 @@
 name: Docs Review
 
 # Potty: checks cross-repo user-facing docs on pull requests.
-# Runs automatically for the maintainer on non-draft PRs (open, ready, body edit),
+# Runs automatically for the maintainer on non-draft PRs (open, push, reopen, ready, body edit),
 # and on `@potty review` comments on open PRs (including contributor forks).
 
 on:
   pull_request:
     branches: [develop]
-    types: [opened, ready_for_review, edited]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   issue_comment:
     types: [created]
 
@@ -143,14 +143,14 @@ jobs:
             --json-schema '${{ steps.prompt.outputs.schema }}'
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: always()
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
         with:
           node-version-file: review-config/.tool-versions
 
       # Rendered before the app token exists, so the token is never in the renderer's environment.
       - name: Render comment
         id: render
-        if: always()
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
         env:
           RESULT: ${{ steps.claude.outputs.structured_output }}
           WEBSITE_LABEL: ${{ steps.resolve.outputs.website_label }}
@@ -169,7 +169,7 @@ jobs:
 
       - name: Get Potty app token
         id: app-token
-        if: always()
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.POTTY_CLIENT_ID || vars.CLAUDE_REVIEW_CLIENT_ID }}
@@ -179,7 +179,7 @@ jobs:
           permission-checks: write
 
       - name: Post comment
-        if: always()
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
@@ -198,7 +198,7 @@ jobs:
       # Published directly against head_sha so both pull_request runs and
       # `@potty review` issue_comment reruns update the PR's check status.
       - name: Publish check run
-        if: always()
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
