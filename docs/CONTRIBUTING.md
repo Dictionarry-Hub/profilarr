@@ -276,6 +276,14 @@ AI-assisted contributions must still follow the normal project rules:
   AI tool configuration, or promotional links.
 - Be ready to answer questions and make follow-up changes yourself.
 
+Personal agent configuration, hooks, skills, and session scratch (`AGENTS.md`,
+`CLAUDE.md`, `.agents/`, `.claude/`, `.notes/`, and similar tool files) are
+treated as personal dotfiles and ignored by `.gitignore`. Do not commit agent
+tooling into the repository; any convention or architectural detail that
+contributors or agents need to know belongs in `docs/`. For an example of
+managing personal agent setups outside project repositories via symlinks, see
+[santiagosayshey/agent-dotfiles](https://github.com/santiagosayshey/agent-dotfiles).
+
 When reporting validation, use this project's commands. For code changes, that
 usually means the same `pnpm` scripts used by CI: `pnpm lint`, `pnpm check`,
 `pnpm build`, or the relevant `pnpm test:unit`, `pnpm test:integration`, or

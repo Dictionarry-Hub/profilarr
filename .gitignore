@@ -1,10 +1,20 @@
 node_modules
 
-# Claude context
+# Coding agents and session scratch
+# Agent configs, hooks, skills, and notes are treated like personal dotfiles
+# and kept out of the repo. Shared project conventions live in docs/.
+AGENTS.md
 CLAUDE.md
 CODEX.md
+GEMINI.md
+.agents
+.agent
+.claude
 .claudeignore
-AGENTS.md
+.codex
+.gemini
+.notes
+.playwright-mcp
 
 # Output
 .output
