@@ -5,6 +5,7 @@
 
 	let botToken = (config.bot_token as string) || '';
 	let chatId = (config.chat_id as string) || '';
+	let topicId = String(config.message_thread_id ?? '');
 </script>
 
 <div class="space-y-4">
@@ -34,5 +35,15 @@
 		description="Your user or group chat ID. Message @userinfobot on Telegram to find yours"
 		required
 		on:input={(e) => (chatId = e.detail)}
+	/>
+
+	<!-- Topic ID -->
+	<FormInput
+		label="Topic ID"
+		name="message_thread_id"
+		value={topicId}
+		placeholder="e.g., 42"
+		description="Optional, for groups with topics. In a message link copied from the topic (t.me/c/<chat>/<topic>/<message>), it is the middle number. Leave blank for General"
+		on:input={(e) => (topicId = e.detail)}
 	/>
 </div>
