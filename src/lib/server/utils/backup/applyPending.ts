@@ -115,7 +115,16 @@ export async function applyPendingRestore(): Promise<void> {
 	await fs.mkdir(stagingPath, { recursive: true });
 
 	// Extract into the staging dir. Live `data/` untouched at this point.
-	const tarResult = await runCommand('tar', ['-xzf', archivePath, '-C', stagingPath]);
+	// Skip preserving permissions or ownership: under Alpine musl 1.2.6, GNU tar
+	// otherwise calls fchmodat2 as root, which returns EFAULT on QNAP 5.10 kernels.
+	const tarResult = await runCommand('tar', [
+		'--no-same-permissions',
+		'--no-same-owner',
+		'-xzf',
+		archivePath,
+		'-C',
+		stagingPath
+	]);
 	if (tarResult.code !== 0) {
 		const stderr = new TextDecoder().decode(tarResult.stderr).trim();
 		await logger.error('Pending restore extraction failed; live data left untouched', {

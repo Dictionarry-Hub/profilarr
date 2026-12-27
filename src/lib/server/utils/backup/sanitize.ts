@@ -172,8 +172,16 @@ interface ArchiveInfo {
 export async function buildSanitizedArchive(archivePath: string): Promise<Uint8Array> {
 	const tmpDir = await fs.mkdtemp(join(tmpdir(), 'profilarr-backup-egress-'));
 	try {
-		// Extract.
-		const extractResult = await runCommand('tar', ['-xzf', archivePath, '-C', tmpDir]);
+		// Extract without preserving permissions or ownership. Under Alpine musl 1.2.6,
+		// GNU tar otherwise calls fchmodat2 as root, which returns EFAULT on QNAP 5.10 kernels.
+		const extractResult = await runCommand('tar', [
+			'--no-same-permissions',
+			'--no-same-owner',
+			'-xzf',
+			archivePath,
+			'-C',
+			tmpDir
+		]);
 		if (extractResult.code !== 0) {
 			const stderr = new TextDecoder().decode(extractResult.stderr).trim();
 			throw new Error(`Failed to extract archive: ${stderr}`);
