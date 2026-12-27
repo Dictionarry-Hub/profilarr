@@ -10,6 +10,8 @@ import {
 	parseWebhookEvent,
 	planItemSync,
 	planReleaseSync,
+	snapshotFromWebhookPayload,
+	syncItem,
 	syncRelease,
 	TRIAGE_LABEL,
 	type IssueSnapshot,
@@ -375,6 +377,77 @@ test('Released status is terminal and never regressed on merged PR updates', () 
 	});
 
 	expect(planItemSync(pr, CURRENT_MILESTONE, 'labeled')).toStrictEqual([]);
+
+	const archivedReleased = makePullRequest({
+		state: 'MERGED',
+		merged: true,
+		baseRefName: 'develop',
+		milestone: null,
+		labels: [TRIAGE_LABEL],
+		projectItem: { itemId: 'PVTI_PR2', status: 'Released', isArchived: true }
+	});
+
+	expect(planItemSync(archivedReleased, CURRENT_MILESTONE, 'labeled')).toStrictEqual([]);
+});
+
+test('archived open item is unarchived before updating status', () => {
+	const issue = makeIssue({
+		labels: [],
+		issueType: '🐛 Bug',
+		milestone: null,
+		projectItem: { itemId: 'PVTI_ARCH1', status: 'Needs Triage', isArchived: true }
+	});
+
+	expect(planItemSync(issue, CURRENT_MILESTONE, 'reopened')).toStrictEqual([
+		{ type: 'unarchive_project_item', itemId: 'PVTI_ARCH1' },
+		{ type: 'set_status', status: 'Backlog', itemId: 'PVTI_ARCH1', contentId: issue.nodeId }
+	]);
+});
+
+test('reopened PR without milestone gets triage label, while future-milestoned reopened PR goes to Backlog', () => {
+	const unmilestoned = makePullRequest({
+		labels: [],
+		milestone: null,
+		projectItem: null
+	});
+	expect(planItemSync(unmilestoned, CURRENT_MILESTONE, 'reopened')).toStrictEqual([
+		{ type: 'add_label', number: unmilestoned.number, label: TRIAGE_LABEL },
+		{ type: 'add_to_project', contentId: unmilestoned.nodeId },
+		{ type: 'set_status', status: 'Needs Triage', contentId: unmilestoned.nodeId }
+	]);
+
+	const futureMilestoned = makePullRequest({
+		labels: [],
+		milestone: FUTURE_MILESTONE,
+		projectItem: null
+	});
+	expect(planItemSync(futureMilestoned, CURRENT_MILESTONE, 'reopened')).toStrictEqual([
+		{ type: 'add_to_project', contentId: futureMilestoned.nodeId },
+		{ type: 'set_status', status: 'Backlog', contentId: futureMilestoned.nodeId }
+	]);
+});
+
+test('snapshotFromWebhookPayload defaults missing PR base.ref to empty string', () => {
+	const snapshot = snapshotFromWebhookPayload('pull_request_target', {
+		action: 'closed',
+		pull_request: {
+			node_id: 'PR_missing_base',
+			number: 1300,
+			state: 'closed',
+			draft: false,
+			merged: true,
+			user: { login: 'contributor' },
+			labels: [],
+			milestone: null
+		}
+	});
+
+	expect(snapshot).not.toBeNull();
+	expect(snapshot?.kind).toStrictEqual('pull_request');
+	if (snapshot?.kind === 'pull_request') {
+		expect(snapshot.baseRefName).toStrictEqual('');
+		expect(planItemSync(snapshot, CURRENT_MILESTONE, 'closed')).toStrictEqual([]);
+	}
 });
 
 test('dependabot and dependabot[bot] are ignored in both planner and webhook parser', () => {
@@ -579,6 +652,173 @@ test('syncRelease paginates across multiple ProjectV2 item pages and executes pl
 	expect(patchCalls.length).toStrictEqual(1);
 	expect(patchCalls[0].url).toContain('/repos/Dictionarry-Hub/profilarr/milestones/3');
 	expect(patchCalls[0].body).toStrictEqual({ state: 'closed' });
+});
+
+test('fetchProjectBoardItems throws when Project #3 items connection is missing or pagination overflows', async () => {
+	const missingClient = createGitHubClient({
+		token: 'test-token',
+		owner: 'Dictionarry-Hub',
+		repo: 'profilarr',
+		fetchFn: async () => new Response(JSON.stringify({ data: { node: null } }), { status: 200 })
+	});
+
+	await expect(missingClient.fetchProjectBoardItems()).rejects.toThrow(
+		/Unable to load Project #3 items/
+	);
+
+	let page = 0;
+	const overflowingClient = createGitHubClient({
+		token: 'test-token',
+		owner: 'Dictionarry-Hub',
+		repo: 'profilarr',
+		fetchFn: async () => {
+			page += 1;
+			return new Response(
+				JSON.stringify({
+					data: {
+						node: {
+							items: {
+								pageInfo: { hasNextPage: true, endCursor: `cursor-${page}` },
+								nodes: []
+							}
+						}
+					}
+				}),
+				{ status: 200 }
+			);
+		}
+	});
+
+	await expect(overflowingClient.fetchProjectBoardItems()).rejects.toThrow(
+		/exceeded maximum pagination limit/
+	);
+});
+
+test('syncItem and executeActions resolve added itemId, apply labels/milestones, tolerate 404 label removals, and delete cards', async () => {
+	const calls: { url: string; method: string; body: unknown }[] = [];
+
+	const mockFetch: typeof fetch = async (input, init) => {
+		const url = String(input);
+		const method = init?.method ?? 'GET';
+		const body = init?.body ? JSON.parse(String(init.body)) : null;
+		calls.push({ url, method, body });
+
+		if (url.endsWith('/graphql')) {
+			const query = (body as { query: string }).query;
+			if (query.includes('FetchItemAndMilestones')) {
+				return new Response(
+					JSON.stringify({
+						data: {
+							node: {
+								__typename: 'PullRequest',
+								id: 'PR_new1',
+								number: 1400,
+								state: 'OPEN',
+								merged: false,
+								isDraft: false,
+								baseRefName: 'develop',
+								author: { login: 'contributor' },
+								labels: { nodes: [] },
+								milestone: null,
+								projectItems: { nodes: [] }
+							},
+							repository: {
+								milestones: { nodes: [CURRENT_MILESTONE] }
+							}
+						}
+					}),
+					{ status: 200 }
+				);
+			}
+			if (query.includes('AddProjectItem')) {
+				return new Response(
+					JSON.stringify({ data: { addProjectV2ItemById: { item: { id: 'PVTI_resolved' } } } }),
+					{ status: 200 }
+				);
+			}
+			if (query.includes('UpdateItemStatus')) {
+				return new Response(
+					JSON.stringify({
+						data: { updateProjectV2ItemFieldValue: { projectV2Item: { id: 'PVTI_resolved' } } }
+					}),
+					{ status: 200 }
+				);
+			}
+			if (query.includes('DeleteProjectItem')) {
+				return new Response(
+					JSON.stringify({ data: { deleteProjectV2Item: { deletedItemId: 'PVTI_resolved' } } }),
+					{ status: 200 }
+				);
+			}
+		}
+
+		if (method === 'DELETE' && url.includes('/labels/')) {
+			return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+		}
+
+		return new Response(JSON.stringify({}), { status: 200 });
+	};
+
+	const client = createGitHubClient({
+		token: 'test-token',
+		owner: 'Dictionarry-Hub',
+		repo: 'profilarr',
+		fetchFn: mockFetch
+	});
+
+	const planned = await syncItem(client, 'PR_new1', 'opened', { dryRun: false });
+	expect(planned).toStrictEqual([
+		{ type: 'add_label', number: 1400, label: TRIAGE_LABEL },
+		{ type: 'add_to_project', contentId: 'PR_new1' },
+		{ type: 'set_status', status: 'Needs Triage', contentId: 'PR_new1' }
+	]);
+
+	const statusCall = calls.find(
+		(call) =>
+			call.url.endsWith('/graphql') &&
+			((call.body as { query?: string })?.query?.includes('UpdateItemStatus') ?? false)
+	);
+	expect((statusCall?.body as { variables: { itemId: string } }).variables.itemId).toStrictEqual(
+		'PVTI_resolved'
+	);
+
+	// Exercise remaining REST + GraphQL action branches (404-tolerant remove_label, set_milestone, delete_project_item)
+	await client.executeActions([
+		{ type: 'remove_label', number: 1400, label: TRIAGE_LABEL },
+		{
+			type: 'set_milestone',
+			number: 1400,
+			milestoneNumber: CURRENT_MILESTONE.number,
+			milestoneTitle: CURRENT_MILESTONE.title
+		},
+		{ type: 'delete_project_item', itemId: 'PVTI_resolved' }
+	]);
+
+	expect(
+		calls.some((call) => call.method === 'POST' && call.url.endsWith('/issues/1400/labels'))
+	).toBe(true);
+	expect(
+		calls.some(
+			(call) =>
+				call.method === 'DELETE' &&
+				call.url.endsWith(`/issues/1400/labels/${encodeURIComponent(TRIAGE_LABEL)}`)
+		)
+	).toBe(true);
+	expect(
+		calls.some(
+			(call) =>
+				call.method === 'PATCH' &&
+				call.url.endsWith('/issues/1400') &&
+				(call.body as { milestone?: number })?.milestone === 3
+		)
+	).toBe(true);
+	expect(
+		calls.some(
+			(call) =>
+				call.url.endsWith('/graphql') &&
+				((call.body as { query?: string })?.query?.includes('DeleteProjectItem') ?? false)
+		)
+	).toBe(true);
 });
 
 // ---------------------------------------------------------------------------

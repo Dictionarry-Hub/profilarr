@@ -212,7 +212,7 @@ export function planItemSync(
 	const isMerged = item.merged || item.state === 'MERGED';
 	if (isMerged) {
 		if (item.baseRefName !== 'develop') return [];
-		if (item.projectItem?.status === 'Released' && !item.projectItem.isArchived) {
+		if (item.projectItem?.status === 'Released') {
 			return [];
 		}
 
@@ -440,7 +440,7 @@ export function snapshotFromWebhookPayload(
 			state,
 			merged,
 			isDraft: pr?.draft === true,
-			baseRefName: asString(asRecord(pr?.base)?.ref) ?? 'develop',
+			baseRefName: asString(asRecord(pr?.base)?.ref) ?? '',
 			author: asString(asRecord(pr?.user)?.login),
 			labels: parseWebhookLabels(pr?.labels),
 			milestone: parseWebhookMilestone(pr?.milestone),
@@ -780,7 +780,9 @@ export function createGitHubClient(options: {
 				}>(FETCH_PROJECT_ITEMS_QUERY, { projectId: PROJECT_ID, cursor });
 
 				const connection = data.node?.items;
-				if (!connection) break;
+				if (!connection) {
+					throw new Error('Unable to load Project #3 items; check token scopes and PROJECT_ID.');
+				}
 
 				for (const node of connection.nodes) {
 					if (!node) continue;
@@ -794,13 +796,18 @@ export function createGitHubClient(options: {
 					});
 				}
 
-				if (!connection.pageInfo.hasNextPage || !connection.pageInfo.endCursor) {
-					break;
+				if (!connection.pageInfo.hasNextPage) {
+					return items;
+				}
+				if (!connection.pageInfo.endCursor) {
+					throw new Error('Unable to paginate Project #3 items: missing endCursor.');
 				}
 				cursor = connection.pageInfo.endCursor;
 			}
 
-			return items;
+			throw new Error(
+				`Project #3 items exceeded maximum pagination limit of ${MAX_BOARD_PAGES} pages.`
+			);
 		},
 
 		async fetchOpenMilestones() {
