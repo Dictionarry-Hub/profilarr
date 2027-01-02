@@ -71,11 +71,11 @@ test('cleanup deletes log files past the saved retention', async ({ app, page })
 		'The Logs page should list only the files left'
 	).toEqual(kept);
 
-	// The Log Files button opens its menu on hover
-	const logFilesButton = page.getByRole('button', { name: 'Log Files', exact: true });
-	await page.getByRole('main').locator(logFilesButton).hover();
+	// The Settings button opens its menu on hover
+	const settingsButton = page.getByRole('button', { name: 'Settings', exact: true });
+	await page.getByRole('main').locator(settingsButton).hover();
 	// `has` searches inside each group, so it takes the button on its own, not under main
-	const menu = page.getByRole('main').getByRole('group').filter({ has: logFilesButton });
+	const menu = page.getByRole('main').getByRole('group').filter({ has: settingsButton });
 	await expect(
 		menu.getByRole('button', { name: new RegExp(`^${escapeRegExp(kept[0])}`) }),
 		`The Log Files menu should list ${kept[0]}`

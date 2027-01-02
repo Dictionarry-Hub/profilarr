@@ -1,20 +1,16 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Tabs from '#ui/navigation/tabs/Tabs.svelte';
 	import ActionsBar from '#ui/actions/ActionsBar.svelte';
 	import ActionButton from '#ui/actions/ActionButton.svelte';
-	import SearchAction from '#ui/actions/SearchAction.svelte';
 	import ViewToggle from '#ui/actions/ViewToggle.svelte';
-	import FilterModeToggle from '#ui/actions/FilterModeToggle.svelte';
 	import SmartFilterBar from '#ui/filter/SmartFilterBar.svelte';
 	import CloneModal from '#ui/modal/CloneModal.svelte';
 	import PageMeta from '#ui/meta/PageMeta.svelte';
 	import TableView from './views/TableView.svelte';
 	import CardView from './views/CardView.svelte';
 	import { getPersistentSearchStore } from '#stores/search.ts';
-	import { filterMode } from '#stores/filterMode.ts';
 	import type { FilterFieldDef, FilterTag } from '#ui/filter/types.ts';
 	import { applySmartFilters } from '#ui/filter/match.ts';
 	import { createViewModeStore } from '#stores/dataPage.ts';
@@ -132,34 +128,11 @@
 		}
 	];
 
-	// Simple search fallback (used on mobile and when filterMode is 'simple')
-	$: simpleSearchStore = getPersistentSearchStore(`qpSearch:${data.currentDatabase.id}`, {
+	$: qpSearchStore = getPersistentSearchStore(`qpSearch:${data.currentDatabase.id}`, {
 		debounceMs: 150
 	});
-	$: simpleQuery = $simpleSearchStore.query;
-
-	let isMobile = false;
-	let mediaQuery: MediaQueryList | null = null;
-
-	onMount(() => {
-		if (typeof window !== 'undefined') {
-			mediaQuery = window.matchMedia('(max-width: 767px)');
-			isMobile = mediaQuery.matches;
-			mediaQuery.addEventListener('change', handleMediaChange);
-		}
-	});
-
-	onDestroy(() => {
-		if (mediaQuery) {
-			mediaQuery.removeEventListener('change', handleMediaChange);
-		}
-	});
-
-	function handleMediaChange(e: MediaQueryListEvent) {
-		isMobile = e.matches;
-	}
-
-	$: useSimpleMode = isMobile || $filterMode === 'simple';
+	$: qpDebouncedQueryStore = qpSearchStore.debouncedQuery;
+	$: liveQuery = $qpDebouncedQueryStore;
 
 	// ======================================================================
 	// View Mode
@@ -171,14 +144,7 @@
 	// Filtering
 	// ======================================================================
 
-	$: filtered = (() => {
-		if (useSimpleMode) {
-			if (!simpleQuery) return data.qualityProfiles;
-			const q = simpleQuery.toLowerCase();
-			return data.qualityProfiles.filter((p) => p.name.toLowerCase().includes(q));
-		}
-		return applySmartFilters(data.qualityProfiles, filterTags, fields);
-	})();
+	$: filtered = applySmartFilters(data.qualityProfiles, filterTags, fields, liveQuery);
 
 	// Map databases to tabs
 	$: tabs = data.databases.map((db) => ({
@@ -196,30 +162,20 @@
 
 	<!-- Actions Bar -->
 	<ActionsBar>
-		{#if useSimpleMode}
-			<SearchAction
-				searchStore={simpleSearchStore}
-				placeholder="Search quality profiles..."
-				responsive
-			/>
-		{:else}
-			<SmartFilterBar
-				{fields}
-				items={data.qualityProfiles}
-				bind:tags={filterTags}
-				storageKey={`smartFilter:qualityProfiles:${data.currentDatabase.id}`}
-				placeholder="Filter quality profiles..."
-			/>
-		{/if}
+		<SmartFilterBar
+			{fields}
+			items={data.qualityProfiles}
+			bind:tags={filterTags}
+			storageKey={`smartFilter:qualityProfiles:${data.currentDatabase.id}`}
+			searchStore={qpSearchStore}
+			placeholder="Filter quality profiles..."
+		/>
 		<ActionButton
 			icon={Plus}
 			tooltip="New"
 			tooltipAlign="right"
 			on:click={() => goto(`/quality-profiles/${data.currentDatabase.id}/new`)}
 		/>
-		{#if !isMobile}
-			<FilterModeToggle bind:value={$filterMode} />
-		{/if}
 		<ViewToggle bind:value={$viewMode} />
 	</ActionsBar>
 

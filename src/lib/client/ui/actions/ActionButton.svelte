@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import type { Component } from 'svelte';
 	import Tooltip from '#ui/tooltip/Tooltip.svelte';
@@ -18,23 +19,92 @@
 	export let variant: 'neutral' | 'danger' = 'neutral';
 	export let onboarding: string | undefined = undefined;
 
+	let containerEl: HTMLElement;
 	let isHovered = false;
+	let isPinned = false;
 	let leaveTimer: ReturnType<typeof setTimeout> | null = null;
+	let listenersAttached = false;
 
-	function handleMouseEnter() {
+	$: isOpen = isHovered || isPinned;
+
+	function supportsHover(): boolean {
+		return typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
+	}
+
+	function clearLeaveTimer() {
 		if (leaveTimer) {
 			clearTimeout(leaveTimer);
 			leaveTimer = null;
 		}
+	}
+
+	function closeDropdown() {
+		clearLeaveTimer();
+		isPinned = false;
+		isHovered = false;
+	}
+
+	function handleMouseEnter() {
+		if (!hasDropdown || disabled || !supportsHover()) return;
+		clearLeaveTimer();
 		isHovered = true;
 	}
 
 	function handleMouseLeave() {
+		if (!hasDropdown || !supportsHover()) return;
 		// Small delay before closing to allow mouse to move to dropdown
 		leaveTimer = setTimeout(() => {
 			isHovered = false;
+			leaveTimer = null;
 		}, 100);
 	}
+
+	function handleClick() {
+		if (!hasDropdown || disabled) return;
+		if (isPinned) {
+			closeDropdown();
+		} else {
+			clearLeaveTimer();
+			isPinned = true;
+		}
+	}
+
+	function handlePointerDown(event: PointerEvent) {
+		if (containerEl && !containerEl.contains(event.target as Node)) {
+			closeDropdown();
+		}
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape') {
+			closeDropdown();
+		}
+	}
+
+	function attachListeners() {
+		if (listenersAttached || typeof document === 'undefined') return;
+		document.addEventListener('pointerdown', handlePointerDown);
+		document.addEventListener('keydown', handleKeydown);
+		listenersAttached = true;
+	}
+
+	function detachListeners() {
+		if (!listenersAttached || typeof document === 'undefined') return;
+		document.removeEventListener('pointerdown', handlePointerDown);
+		document.removeEventListener('keydown', handleKeydown);
+		listenersAttached = false;
+	}
+
+	$: if (hasDropdown && isOpen) {
+		attachListeners();
+	} else {
+		detachListeners();
+	}
+
+	onDestroy(() => {
+		clearLeaveTimer();
+		detachListeners();
+	});
 
 	const variantClasses = {
 		neutral: 'hover:bg-neutral-50 dark:hover:bg-neutral-800',
@@ -48,6 +118,7 @@
 </script>
 
 <div
+	bind:this={containerEl}
 	class="group relative flex"
 	on:mouseenter={handleMouseEnter}
 	on:mouseleave={handleMouseLeave}
@@ -62,6 +133,9 @@
 				: 'h-10 px-4'} {disabled ? 'cursor-not-allowed opacity-50' : variantClasses[variant]}"
 			{disabled}
 			aria-label={ariaLabel || (square && tooltip ? tooltip : undefined)}
+			aria-expanded={hasDropdown ? isOpen : undefined}
+			aria-haspopup={hasDropdown ? 'menu' : undefined}
+			on:click={handleClick}
 			on:click
 		>
 			{#if icon}
@@ -77,9 +151,9 @@
 		</button>
 	</Tooltip>
 
-	{#if hasDropdown && isHovered}
+	{#if hasDropdown && isOpen}
 		<div class="z-50" transition:fade={{ duration: 150 }}>
-			<slot name="dropdown" {dropdownPosition} open={isHovered} />
+			<slot name="dropdown" {dropdownPosition} open={isOpen} />
 		</div>
 	{/if}
 </div>

@@ -455,8 +455,8 @@ list pages (databases, profiles, regex library, custom formats).
 
 Sub-components for building custom menu UIs:
 
-- **`Dropdown.svelte`**: positioning container with fixed-positioning and
-  hover-bridge support.
+- **`Dropdown.svelte`**: positioning container with fixed-positioning,
+  hover-bridge support, and optional `maxHeight` vertical scrolling.
 - **`DropdownHeader.svelte`**, **`DropdownFooter.svelte`**,
   **`DropdownItem.svelte`**: styled section header, footer, and menu item.
   `DropdownItem` supports optional inline secondary text and a muted description
@@ -706,10 +706,15 @@ opens the help modal. Variants: `fab` (floating) or `navbar` (inline).
 
 ### Filters
 
-- **`#ui/filter/FilterTag.svelte`**: active-filter chip with a clear button.
-- **`#ui/filter/SmartFilterBar.svelte`**: multi-facet filter toolbar that
-  combines search, filter chips, and saved-filter presets. Used on
-  list-heavy pages (arr library, custom formats).
+- **`#ui/filter/FilterTag.svelte`**: unified interactive filter pill with a
+  tap-to-negate label button and an integrated `X` clear button.
+- **`#ui/filter/SmartFilterBar.svelte`**: multi-facet filter toolbar combining
+  live debounced plain-text filtering against the default field, Enter to turn
+  input into field/value tags, and `localStorage` tag persistence. Below
+  768px it collapses to `SearchAction`'s mobile modal with inline wrapping
+  filter tags and an `"X filter(s) active"` trigger button label. Used on
+  list-heavy pages (arr library, custom formats, quality profiles, regular
+  expressions).
 
 ### Actions Bar
 
@@ -723,12 +728,18 @@ top of a list page:
   `tooltipPosition` (`top` / `bottom`) and `tooltipAlign`
   (`left` / `middle` / `right`), set explicitly per call site like
   `dropdownPosition`. Buttons at the right end of a bar use
-  `tooltipAlign="right"`. A button with a hover dropdown gets no tooltip,
-  because the tooltip would cover the menu. A `DropdownHeader` inside the menu
-  explains the button instead, and `ariaLabel` names it for screen readers and
-  tests.
+  `tooltipAlign="right"`. Dropdown triggers support click/tap toggle,
+  outside-click close, Escape close, and desktop hover when the device is
+  hover-capable. A button with a dropdown gets no tooltip, because the
+  tooltip would cover the menu; a `DropdownHeader` inside the menu explains
+  the control instead, and `ariaLabel` names it for screen readers and tests.
+- **`ActionSettings.svelte`**: slot-based action button that groups view,
+  sort, filter, and column/field toggles inside a single scrollable
+  `Dropdown` (`maxHeight` defaults to `min(24rem, 70vh)` and `ariaLabel`
+  defaults to `"Settings"`).
 - **`SearchAction.svelte`**: search field optimized for the bar (with
-  clear / submit handling).
+  clear / submit handling, responsive mobile modal with an optional `tags`
+  slot, and `activeLabel` ghost text for the mobile trigger button).
 - **`SearchFilterAction.svelte`**: filter button with an indicator for
   active filters.
 - **`SearchModeToggle.svelte`**: toggle between search modes (e.g.,

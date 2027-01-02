@@ -3,24 +3,20 @@
 	import NumberInput from '#ui/form/NumberInput.svelte';
 	import Toggle from '#ui/toggle/Toggle.svelte';
 	import Info from '@lucide/svelte/icons/info';
-	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
-	import Layers from '@lucide/svelte/icons/layers';
-	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
-	import Settings from '@lucide/svelte/icons/settings';
 	import User from '@lucide/svelte/icons/user';
 	import X from '@lucide/svelte/icons/x';
 	import Save from '@lucide/svelte/icons/save';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Loader2 from '@lucide/svelte/icons/loader-circle';
-	import Eye from '@lucide/svelte/icons/eye';
 	import InfoModal from '#ui/modal/InfoModal.svelte';
 	import StickyCard from '#ui/card/StickyCard.svelte';
 	import Button from '#ui/button/Button.svelte';
 	import ActionsBar from '#ui/actions/ActionsBar.svelte';
 	import SearchAction from '#ui/actions/SearchAction.svelte';
 	import ActionButton from '#ui/actions/ActionButton.svelte';
+	import ActionSettings from '#ui/actions/ActionSettings.svelte';
 	import Dropdown from '#ui/dropdown/Dropdown.svelte';
 	import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
 	import DropdownHeader from '#ui/dropdown/DropdownHeader.svelte';
@@ -809,114 +805,91 @@
 		<ActionsBar className="md:w-full" onboarding="qp-scoring-actions">
 			<SearchAction {searchStore} placeholder="Search custom formats..." responsive />
 
-			<ActionButton icon={ArrowUpDown} hasDropdown={true} dropdownPosition="right">
-				<svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-					<Dropdown position={dropdownPosition} mobilePosition="middle" minWidth="10rem">
-						<DropdownHeader label="Sort by" />
+			<ActionSettings minWidth="15rem">
+				<DropdownHeader label="Sort by" />
+				<DropdownItem
+					label="Name"
+					selected={sortState?.key === 'name'}
+					checkIcon={sortState?.key === 'name' && sortState.direction === 'desc'
+						? ArrowDown
+						: ArrowUp}
+					checkColor="blue"
+					on:click={() => toggleSort('name', 'asc')}
+				/>
+				<DropdownItem
+					label="Radarr"
+					selected={sortState?.key === 'radarr'}
+					checkIcon={sortState?.key === 'radarr' && sortState.direction === 'asc'
+						? ArrowUp
+						: ArrowDown}
+					checkColor={getArrTypeColor('radarr')}
+					on:click={() => toggleSort('radarr', 'desc')}
+				/>
+				<DropdownItem
+					label="Sonarr"
+					selected={sortState?.key === 'sonarr'}
+					checkIcon={sortState?.key === 'sonarr' && sortState.direction === 'asc'
+						? ArrowUp
+						: ArrowDown}
+					checkColor={getArrTypeColor('sonarr')}
+					on:click={() => toggleSort('sonarr', 'desc')}
+				/>
+
+				<DropdownHeader label="Grid columns" />
+				{#each [1, 2, 3] as columns}
+					<DropdownItem
+						label={`${columns} Column${columns > 1 ? 's' : ''}`}
+						selected={tileColumns === columns}
+						checkColor="blue"
+						on:click={() => setTileColumns(columns)}
+					/>
+				{/each}
+
+				{#if scoring.arrTypes.length > 1}
+					<DropdownHeader label="Columns" />
+					{#each scoring.arrTypes as arrType}
 						<DropdownItem
-							label="Name"
-							selected={sortState?.key === 'name'}
-							checkIcon={sortState?.key === 'name' && sortState.direction === 'desc'
-								? ArrowDown
-								: ArrowUp}
-							checkColor="blue"
-							on:click={() => toggleSort('name', 'asc')}
+							label={arrType.charAt(0).toUpperCase() + arrType.slice(1)}
+							selected={!hiddenArrTypes.has(arrType)}
+							checkColor={getArrTypeColor(arrType)}
+							on:click={() => toggleArrTypeVisibility(arrType)}
 						/>
-						<DropdownItem
-							label="Radarr"
-							selected={sortState?.key === 'radarr'}
-							checkIcon={sortState?.key === 'radarr' && sortState.direction === 'asc'
-								? ArrowUp
-								: ArrowDown}
-							checkColor={getArrTypeColor('radarr')}
-							on:click={() => toggleSort('radarr', 'desc')}
-						/>
-						<DropdownItem
-							label="Sonarr"
-							selected={sortState?.key === 'sonarr'}
-							checkIcon={sortState?.key === 'sonarr' && sortState.direction === 'asc'
-								? ArrowUp
-								: ArrowDown}
-							checkColor={getArrTypeColor('sonarr')}
-							on:click={() => toggleSort('sonarr', 'desc')}
-						/>
-					</Dropdown>
-				</svelte:fragment>
-			</ActionButton>
-			<ActionButton icon={Layers} hasDropdown={true} dropdownPosition="right">
-				<svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-					<Dropdown position={dropdownPosition} mobilePosition="middle" minWidth="14rem">
-						<DropdownHeader label="Group by" />
-						<DropdownItem
-							label="No Grouping"
-							selected={selectedGroups.size === 0}
-							checkColor="blue"
-							on:click={clearGrouping}
-						/>
-						{#each builtInGroups as group}
-							<DropdownItem
-								label={group.name}
-								selected={selectedGroups.has(group.key)}
-								checkColor="blue"
-								on:click={() => toggleGroup(group.key)}
-							/>
-						{/each}
-						<CustomGroupManager
-							{customGroups}
-							{selectedGroups}
-							onAdd={addCustomGroup}
-							onDelete={deleteCustomGroup}
-							onToggle={toggleGroup}
-						/>
-					</Dropdown>
-				</svelte:fragment>
-			</ActionButton>
-			<ActionButton icon={LayoutGrid} hasDropdown={true} dropdownPosition="right">
-				<svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-					<Dropdown position={dropdownPosition} mobilePosition="middle" minWidth="10rem">
-						<DropdownHeader label="Grid columns" />
-						{#each [1, 2, 3] as columns}
-							<DropdownItem
-								label={`${columns} Column${columns > 1 ? 's' : ''}`}
-								selected={tileColumns === columns}
-								checkColor="blue"
-								on:click={() => setTileColumns(columns)}
-							/>
-						{/each}
-					</Dropdown>
-				</svelte:fragment>
-			</ActionButton>
-			{#if scoring.arrTypes.length > 1}
-				<ActionButton icon={Eye} hasDropdown={true} dropdownPosition="right">
-					<svelte:fragment slot="dropdown" let:dropdownPosition>
-						<Dropdown position={dropdownPosition} minWidth="10rem">
-							<DropdownHeader label="Columns" />
-							{#each scoring.arrTypes as arrType}
-								<DropdownItem
-									label={arrType.charAt(0).toUpperCase() + arrType.slice(1)}
-									selected={!hiddenArrTypes.has(arrType)}
-									checkColor={getArrTypeColor(arrType)}
-									on:click={() => toggleArrTypeVisibility(arrType)}
-								/>
-							{/each}
-						</Dropdown>
-					</svelte:fragment>
-				</ActionButton>
-			{/if}
-			<ActionButton icon={Settings} hasDropdown={true} dropdownPosition="right">
-				<svelte:fragment slot="dropdown" let:dropdownPosition let:open>
-					<Dropdown position={dropdownPosition} minWidth="14rem">
-						<DropdownHeader label="Display" />
-						<DropdownItem
-							label="Hide Unscored Formats"
-							selected={hideUnscoredFormats}
-							checkColor="blue"
-							on:click={toggleHideUnscored}
-						/>
-					</Dropdown>
-				</svelte:fragment>
-			</ActionButton>
-			<ActionButton icon={User} hasDropdown={true} dropdownPosition="right">
+					{/each}
+				{/if}
+
+				<DropdownHeader label="Display" />
+				<DropdownItem
+					label="Hide Unscored Formats"
+					selected={hideUnscoredFormats}
+					checkColor="blue"
+					on:click={toggleHideUnscored}
+				/>
+
+				<DropdownHeader label="Group by" />
+				<DropdownItem
+					label="No Grouping"
+					selected={selectedGroups.size === 0}
+					checkColor="blue"
+					on:click={clearGrouping}
+				/>
+				{#each builtInGroups as group}
+					<DropdownItem
+						label={group.name}
+						selected={selectedGroups.has(group.key)}
+						checkColor="blue"
+						on:click={() => toggleGroup(group.key)}
+					/>
+				{/each}
+				<CustomGroupManager
+					{customGroups}
+					{selectedGroups}
+					onAdd={addCustomGroup}
+					onDelete={deleteCustomGroup}
+					onToggle={toggleGroup}
+				/>
+			</ActionSettings>
+
+			<ActionButton icon={User} ariaLabel="Profiles" hasDropdown={true} dropdownPosition="right">
 				<svelte:fragment slot="dropdown" let:dropdownPosition let:open>
 					<Dropdown position={dropdownPosition} minWidth="16rem">
 						<!-- Save current config form -->

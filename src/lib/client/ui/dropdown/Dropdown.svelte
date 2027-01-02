@@ -7,6 +7,7 @@
 	export let mobilePosition: 'left' | 'right' | 'middle' | null = null;
 	export let minWidth: string = '12rem';
 	export let width: string | undefined = undefined;
+	export let maxHeight: string | undefined = undefined;
 	export let compact: boolean = false;
 	export let placement: 'auto' | 'bottom' | 'top' = 'auto';
 	// Fixed positioning to escape overflow containers
@@ -119,7 +120,10 @@
 		: 'absolute ' + verticalClass} {positionClass}"
 	style="min-width: {minWidth}; {width ? `width: ${width};` : ''} {fixed ? fixedStyle : ''}"
 >
-	<div class="bg-white/80 dark:bg-neutral-800/50">
+	<div
+		class="bg-white/80 dark:bg-neutral-800/50 {maxHeight ? 'overflow-y-auto' : ''}"
+		style={maxHeight ? `max-height: ${maxHeight};` : undefined}
+	>
 		<slot />
 	</div>
 </div>

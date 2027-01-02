@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
 	import { browser } from '$app/env';
 	import Filter from '@lucide/svelte/icons/funnel';
 	import FilterTagComponent from './FilterTag.svelte';
+	import SearchAction from '#ui/actions/SearchAction.svelte';
 	import Label from '#ui/label/Label.svelte';
 	import Dropdown from '#ui/dropdown/Dropdown.svelte';
 	import DropdownHeader from '#ui/dropdown/DropdownHeader.svelte';
 	import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
 	import DropdownFooter from '#ui/dropdown/DropdownFooter.svelte';
+	import { createSearchStore, type SearchStore } from '#stores/search.ts';
 	import type { FilterFieldDef, FilterTag, SerializedFilterTag } from './types.ts';
 	import { uuid } from '#shared/utils/uuid.ts';
 
@@ -22,9 +25,18 @@
 	export let tags: FilterTag[] = [];
 	export let storageKey: string = '';
 	export let placeholder: string = 'Filter...';
+	export let searchStore: SearchStore | undefined = undefined;
 	export let onchange: ((tags: FilterTag[]) => void) | undefined = undefined;
 
-	let inputValue = '';
+	const fallbackSearchStore = createSearchStore({ debounceMs: 150 });
+	$: activeSearchStore = searchStore ?? fallbackSearchStore;
+	$: inputValue = $activeSearchStore.query;
+	$: activeFilterCount = tags.length + (inputValue.trim() ? 1 : 0);
+	$: mobileActiveLabel =
+		tags.length > 0
+			? `${activeFilterCount} ${activeFilterCount === 1 ? 'filter' : 'filters'} active`
+			: '';
+
 	let valueInputValue = '';
 	let inputEl: HTMLInputElement;
 	let valueInputEl: HTMLInputElement;
@@ -33,6 +45,8 @@
 	let dropdownOpen = false;
 	let activeFieldDef: FilterFieldDef | null = null;
 	let storageHydrated = false;
+	let isMobile = false;
+	let mediaQuery: MediaQueryList | null = null;
 
 	// ======================================================================
 	// Persistence
@@ -93,17 +107,20 @@
 		const draft = loadDraft();
 		if (!draft) return;
 
-		inputValue = draft.inputValue;
+		const hasSavedQuery = Boolean(get(activeSearchStore).query);
 		const activeField = draft.activeFieldKey
 			? fields.find((field) => field.key === draft.activeFieldKey)
 			: null;
 
-		if (activeField) {
+		if (activeField && !hasSavedQuery) {
 			activeFieldDef = activeField;
 			valueInputValue = draft.valueInputValue;
 		} else {
 			activeFieldDef = null;
 			valueInputValue = '';
+			if (draft.inputValue && !hasSavedQuery) {
+				activeSearchStore.setQuery(draft.inputValue);
+			}
 		}
 
 		dropdownOpen = false;
@@ -236,7 +253,7 @@
 		const trimmed = value.trim();
 		if (!trimmed) return;
 		updateTags([...tags, { id: uuid(), field, value: trimmed, negated: false }]);
-		inputValue = '';
+		activeSearchStore.clear();
 		valueInputValue = '';
 		activeFieldDef = null;
 		dropdownOpen = true;
@@ -246,7 +263,7 @@
 
 	function selectField(field: FilterFieldDef) {
 		activeFieldDef = field;
-		inputValue = '';
+		activeSearchStore.clear();
 		valueInputValue = '';
 		highlightedIndex = -1;
 		dropdownOpen = true;
@@ -329,7 +346,9 @@
 		}
 	}
 
-	function handleInput() {
+	function handleInput(event: Event) {
+		const target = event.target as HTMLInputElement;
+		activeSearchStore.setQuery(target.value);
 		dropdownOpen = true;
 		highlightedIndex = -1;
 	}
@@ -375,80 +394,123 @@
 		}
 	}
 
+	function handleMediaChange(event: MediaQueryListEvent) {
+		isMobile = event.matches;
+		if (isMobile) {
+			dropdownOpen = false;
+			isFocused = false;
+		}
+	}
+
+	$: if (isMobile && inputValue) {
+		activeFieldDef = null;
+		valueInputValue = '';
+	}
+
 	onMount(() => {
-		// Use mousedown instead of click — fires before blur, so we can check
-		// containment before the dropdown re-renders
+		if (typeof window !== 'undefined') {
+			mediaQuery = window.matchMedia('(max-width: 767px)');
+			isMobile = mediaQuery.matches;
+			mediaQuery.addEventListener('change', handleMediaChange);
+		}
+		// Use mousedown instead of click so containment is checked before blur re-renders the dropdown
 		document.addEventListener('mousedown', handleClickOutside);
-		return () => document.removeEventListener('mousedown', handleClickOutside);
+		return () => {
+			document.removeEventListener('mousedown', handleClickOutside);
+			mediaQuery?.removeEventListener('change', handleMediaChange);
+		};
 	});
 </script>
 
-<div class="smart-filter-bar relative flex min-w-0 flex-1" bind:this={containerEl}>
-	<div
-		class="relative flex h-10 w-full items-center gap-1.5 overflow-x-auto rounded-xl border border-neutral-300 bg-white px-3 transition-colors dark:border-neutral-700/60 dark:bg-neutral-800/50"
+{#if isMobile}
+	<SearchAction
+		searchStore={activeSearchStore}
+		{placeholder}
+		responsive
+		activeLabel={mobileActiveLabel}
+		on:backspaceEmpty={() => {
+			if (tags.length > 0) removeTag(tags.length - 1);
+		}}
 	>
-		<div class="pointer-events-none flex-shrink-0">
-			<Filter size={16} class="text-neutral-500 dark:text-neutral-400" />
-		</div>
-		{#each tags as tag, index (tag.id)}
-			<FilterTagComponent
-				{tag}
-				fieldLabel={fieldMap.get(tag.field)?.label ?? tag.field}
-				onremove={() => removeTag(index)}
-				ontogglenegated={() => toggleNegated(index)}
-			/>
-		{/each}
-
-		{#if activeFieldDef}
-			<Label variant="info" size="md" rounded="md">{activeFieldDef.label}</Label>
-			<input
-				bind:this={valueInputEl}
-				type="text"
-				bind:value={valueInputValue}
-				on:keydown={handleValueKeydown}
-				on:input={handleValueInput}
-				on:focus={handleFocus}
-				placeholder="Type a value..."
-				class="h-full min-w-[80px] flex-1 bg-transparent text-base text-neutral-900 placeholder-neutral-500 outline-none sm:text-sm dark:text-neutral-100 dark:placeholder-neutral-400"
-			/>
-		{:else}
-			<input
-				bind:this={inputEl}
-				type="text"
-				bind:value={inputValue}
-				on:keydown={handleKeydown}
-				on:input={handleInput}
-				on:focus={handleFocus}
-				{placeholder}
-				class="h-full min-w-[120px] flex-1 bg-transparent text-base text-neutral-900 placeholder-neutral-500 outline-none sm:text-sm dark:text-neutral-100 dark:placeholder-neutral-400"
-			/>
-		{/if}
-	</div>
-
-	<!-- Autocomplete dropdown -->
-	{#if dropdownOpen && (suggestions.length > 0 || showNumberHint)}
-		<Dropdown position="left" minWidth="14rem">
-			{#if phase === 'field'}
-				<DropdownHeader label="Filter by" />
-			{:else if showNumberHint}
-				<DropdownHeader label="e.g. >1000, <500, 100-500" />
-			{:else}
-				<DropdownHeader label="Values" />
-			{/if}
-			{#each suggestions as suggestion, i}
-				<DropdownItem
-					label={suggestion.label}
-					description={suggestion.description}
-					highlighted={i === highlightedIndex}
-					on:click={() => handleSuggestionClick(i)}
+		<svelte:fragment slot="tags">
+			{#each tags as tag, index (tag.id)}
+				<FilterTagComponent
+					{tag}
+					fieldLabel={fieldMap.get(tag.field)?.label ?? tag.field}
+					onremove={() => removeTag(index)}
+					ontogglenegated={() => toggleNegated(index)}
 				/>
 			{/each}
-			{#if phase === 'value' && remainingValueCount > 0}
-				<DropdownFooter label="and {remainingValueCount} more" />
+		</svelte:fragment>
+	</SearchAction>
+{:else}
+	<div class="smart-filter-bar relative flex min-w-0 flex-1" bind:this={containerEl}>
+		<div
+			class="relative flex h-10 w-full items-center gap-1.5 overflow-x-auto rounded-xl border border-neutral-300 bg-white px-3 transition-colors dark:border-neutral-700/60 dark:bg-neutral-800/50"
+		>
+			<div class="pointer-events-none flex-shrink-0">
+				<Filter size={16} class="text-neutral-500 dark:text-neutral-400" />
+			</div>
+			{#each tags as tag, index (tag.id)}
+				<FilterTagComponent
+					{tag}
+					fieldLabel={fieldMap.get(tag.field)?.label ?? tag.field}
+					onremove={() => removeTag(index)}
+					ontogglenegated={() => toggleNegated(index)}
+				/>
+			{/each}
+
+			{#if activeFieldDef}
+				<Label variant="info" size="md" rounded="md">{activeFieldDef.label}</Label>
+				<input
+					bind:this={valueInputEl}
+					type="text"
+					bind:value={valueInputValue}
+					on:keydown={handleValueKeydown}
+					on:input={handleValueInput}
+					on:focus={handleFocus}
+					placeholder="Type a value..."
+					class="h-full min-w-[80px] flex-1 bg-transparent text-base text-neutral-900 placeholder-neutral-500 outline-none sm:text-sm dark:text-neutral-100 dark:placeholder-neutral-400"
+				/>
+			{:else}
+				<input
+					bind:this={inputEl}
+					type="text"
+					value={inputValue}
+					on:keydown={handleKeydown}
+					on:input={handleInput}
+					on:focus={handleFocus}
+					{placeholder}
+					class="h-full min-w-[120px] flex-1 bg-transparent text-base text-neutral-900 placeholder-neutral-500 outline-none sm:text-sm dark:text-neutral-100 dark:placeholder-neutral-400"
+				/>
 			{/if}
-		</Dropdown>
-	{/if}
-</div>
+		</div>
+
+		<!-- Autocomplete dropdown -->
+		{#if dropdownOpen && (suggestions.length > 0 || showNumberHint)}
+			<Dropdown position="left" minWidth="14rem">
+				{#if phase === 'field'}
+					<DropdownHeader label="Filter by" />
+				{:else if showNumberHint}
+					<DropdownHeader label="e.g. >1000, <500, 100-500" />
+				{:else}
+					<DropdownHeader label="Values" />
+				{/if}
+				{#each suggestions as suggestion, i}
+					<DropdownItem
+						label={suggestion.label}
+						description={suggestion.description}
+						highlighted={i === highlightedIndex}
+						on:click={() => handleSuggestionClick(i)}
+					/>
+				{/each}
+				{#if phase === 'value' && remainingValueCount > 0}
+					<DropdownFooter label="and {remainingValueCount} more" />
+				{/if}
+			</Dropdown>
+		{/if}
+	</div>
+{/if}
 
 <style>
 	/* Re-apply rounding stripped by ActionsBar's global border-radius reset.

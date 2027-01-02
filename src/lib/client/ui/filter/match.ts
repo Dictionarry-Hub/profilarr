@@ -64,16 +64,26 @@ function stringValues(rawValue: string | number | string[] | null): string[] {
 export function applySmartFilters<T>(
 	items: T[],
 	tags: FilterTag[],
-	fields: FilterFieldDef<T>[]
+	fields: FilterFieldDef<T>[],
+	liveQuery: string = ''
 ): T[] {
-	if (tags.length === 0) return items;
+	const trimmed = liveQuery.trim();
+	if (tags.length === 0 && !trimmed) return items;
+
+	const defaultField = trimmed ? (fields.find((f) => f.isDefault) ?? fields[0]) : undefined;
+	const effectiveTags: FilterTag[] =
+		trimmed && defaultField
+			? [...tags, { id: '__live__', field: defaultField.key, value: trimmed, negated: false }]
+			: tags;
+
+	if (effectiveTags.length === 0) return items;
 
 	const fieldMap = new Map(fields.map((f) => [f.key, f]));
 
 	const matchedItems = items
 		.map((item, index) => {
 			let exactRank = 0;
-			const matchesAllTags = tags.every((tag) => {
+			const matchesAllTags = effectiveTags.every((tag) => {
 				const field = fieldMap.get(tag.field);
 				if (!field) return true;
 

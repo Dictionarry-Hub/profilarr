@@ -1,11 +1,8 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
 	import Tabs from '#ui/navigation/tabs/Tabs.svelte';
 	import ActionsBar from '#ui/actions/ActionsBar.svelte';
 	import ActionButton from '#ui/actions/ActionButton.svelte';
-	import SearchAction from '#ui/actions/SearchAction.svelte';
 	import ViewToggle from '#ui/actions/ViewToggle.svelte';
-	import FilterModeToggle from '#ui/actions/FilterModeToggle.svelte';
 	import SmartFilterBar from '#ui/filter/SmartFilterBar.svelte';
 	import InfoModal from '#ui/modal/InfoModal.svelte';
 	import CloneModal from '#ui/modal/CloneModal.svelte';
@@ -16,7 +13,6 @@
 	import TableView from './views/TableView.svelte';
 	import CardView from './views/CardView.svelte';
 	import { getPersistentSearchStore } from '#stores/search.ts';
-	import { filterMode } from '#stores/filterMode.ts';
 	import type { FilterFieldDef, FilterTag } from '#ui/filter/types.ts';
 	import { applySmartFilters } from '#ui/filter/match.ts';
 	import { createViewModeStore } from '#stores/dataPage.ts';
@@ -136,34 +132,11 @@
 		}
 	];
 
-	// Simple search fallback (used on mobile and when filterMode is 'simple')
-	$: simpleSearchStore = getPersistentSearchStore(`reSearch:${data.currentDatabase.id}`, {
+	$: reSearchStore = getPersistentSearchStore(`reSearch:${data.currentDatabase.id}`, {
 		debounceMs: 150
 	});
-	$: simpleQuery = $simpleSearchStore.query;
-
-	let isMobile = false;
-	let mediaQuery: MediaQueryList | null = null;
-
-	onMount(() => {
-		if (typeof window !== 'undefined') {
-			mediaQuery = window.matchMedia('(max-width: 767px)');
-			isMobile = mediaQuery.matches;
-			mediaQuery.addEventListener('change', handleMediaChange);
-		}
-	});
-
-	onDestroy(() => {
-		if (mediaQuery) {
-			mediaQuery.removeEventListener('change', handleMediaChange);
-		}
-	});
-
-	function handleMediaChange(e: MediaQueryListEvent) {
-		isMobile = e.matches;
-	}
-
-	$: useSimpleMode = isMobile || $filterMode === 'simple';
+	$: reDebouncedQueryStore = reSearchStore.debouncedQuery;
+	$: liveQuery = $reDebouncedQueryStore;
 
 	// ======================================================================
 	// View Mode
@@ -175,14 +148,7 @@
 	// Filtering
 	// ======================================================================
 
-	$: filtered = (() => {
-		if (useSimpleMode) {
-			if (!simpleQuery) return data.regularExpressions;
-			const q = simpleQuery.toLowerCase();
-			return data.regularExpressions.filter((r) => r.name.toLowerCase().includes(q));
-		}
-		return applySmartFilters(data.regularExpressions, filterTags, fields);
-	})();
+	$: filtered = applySmartFilters(data.regularExpressions, filterTags, fields, liveQuery);
 
 	// Map databases to tabs
 	$: tabs = data.databases.map((db) => ({
@@ -200,21 +166,14 @@
 
 	<!-- Actions Bar -->
 	<ActionsBar>
-		{#if useSimpleMode}
-			<SearchAction
-				searchStore={simpleSearchStore}
-				placeholder="Search regular expressions..."
-				responsive
-			/>
-		{:else}
-			<SmartFilterBar
-				{fields}
-				items={data.regularExpressions}
-				bind:tags={filterTags}
-				storageKey={`smartFilter:regularExpressions:${data.currentDatabase.id}`}
-				placeholder="Filter regular expressions..."
-			/>
-		{/if}
+		<SmartFilterBar
+			{fields}
+			items={data.regularExpressions}
+			bind:tags={filterTags}
+			storageKey={`smartFilter:regularExpressions:${data.currentDatabase.id}`}
+			searchStore={reSearchStore}
+			placeholder="Filter regular expressions..."
+		/>
 		<ActionButton icon={Plus} ariaLabel="New" hasDropdown={true} dropdownPosition="right">
 			<svelte:fragment slot="dropdown">
 				<Dropdown position="right" minWidth="14rem">
@@ -233,9 +192,6 @@
 				</Dropdown>
 			</svelte:fragment>
 		</ActionButton>
-		{#if !isMobile}
-			<FilterModeToggle bind:value={$filterMode} />
-		{/if}
 		<ViewToggle bind:value={$viewMode} />
 		<ActionButton icon={Info} on:click={() => (infoModalOpen = true)} />
 	</ActionsBar>
