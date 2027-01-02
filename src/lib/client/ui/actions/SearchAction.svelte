@@ -136,16 +136,16 @@
 	{#if modalOpen}
 		<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
 		<div
-			class="fixed inset-0 z-[100] flex items-start justify-center bg-black/65 px-4 pt-6 backdrop-blur-md"
+			class="fixed inset-0 z-[100] flex items-start justify-center bg-black/65 px-4 py-6 backdrop-blur-md"
 			on:click={handleBackdropClick}
 			transition:fade={{ duration: 150 }}
 		>
 			<div
-				class="w-full max-w-lg rounded-2xl border border-neutral-200/80 bg-white/95 shadow-2xl dark:border-neutral-700/70 dark:bg-neutral-900/95"
+				class="flex max-h-[calc(100dvh-3rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/95 shadow-2xl dark:border-neutral-700/70 dark:bg-neutral-900/95"
 				style="border-radius: 1.25rem !important;"
 				transition:fly={{ y: -20, duration: 200 }}
 			>
-				<div class="flex items-start gap-2.5 px-3.5 py-2.5">
+				<div class="flex items-start gap-2.5 overflow-y-auto px-3.5 py-2.5">
 					<!-- Search icon -->
 					{#if !hideIcon}
 						<div class="pointer-events-none mt-2 flex-shrink-0">

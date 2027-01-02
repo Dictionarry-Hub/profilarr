@@ -21,20 +21,24 @@
 </script>
 
 <span
-	class="inline-flex flex-shrink-0 items-stretch overflow-hidden rounded-lg leading-none font-medium {pillClasses}"
+	class="inline-flex max-w-full flex-shrink-0 items-stretch overflow-hidden rounded-lg leading-none font-medium md:max-w-none {pillClasses}"
 >
 	<button
 		type="button"
 		on:click={ontogglenegated}
-		class="inline-flex cursor-pointer items-center gap-1 py-2 pr-2 pl-3 text-xs transition-colors md:py-1 md:pr-1.5 md:pl-2.5 {hoverClasses}"
+		class="inline-flex min-w-0 cursor-pointer items-center gap-1 py-2 pr-2 pl-3 text-xs transition-colors md:py-1 md:pr-1.5 md:pl-2.5 {hoverClasses}"
 	>
-		<span class="opacity-60">{fieldLabel}:</span>
-		<span class={tag.negated ? 'line-through' : ''}>{tag.value}</span>
+		<span class="flex-shrink-0 opacity-60">{fieldLabel}:</span>
+		<span
+			class="truncate md:overflow-visible md:whitespace-nowrap {tag.negated ? 'line-through' : ''}"
+		>
+			{tag.value}
+		</span>
 	</button>
 	<button
 		type="button"
 		on:click={onremove}
-		class="inline-flex cursor-pointer items-center justify-center border-l px-2.5 py-2 transition-colors md:px-1.5 md:py-1 {dividerClasses} {hoverClasses}"
+		class="inline-flex flex-shrink-0 cursor-pointer items-center justify-center border-l px-2.5 py-2 transition-colors md:px-1.5 md:py-1 {dividerClasses} {hoverClasses}"
 		aria-label="Remove filter"
 	>
 		<X size={14} class="md:h-3 md:w-3" />

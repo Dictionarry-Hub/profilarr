@@ -399,9 +399,12 @@
 		if (isMobile) {
 			dropdownOpen = false;
 			isFocused = false;
-			activeFieldDef = null;
-			valueInputValue = '';
 		}
+	}
+
+	$: if (isMobile && inputValue) {
+		activeFieldDef = null;
+		valueInputValue = '';
 	}
 
 	onMount(() => {
