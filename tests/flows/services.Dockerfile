@@ -10,7 +10,7 @@ FROM busybox:1.38 AS busybox
 FROM authelia/authelia:4.39.28 AS authelia
 
 # A reverse proxy (helpers/proxy/traefik.ts)
-FROM traefik:v3.7.19 AS traefik
+FROM traefik:v3.8.3 AS traefik
 
 # SWAG's nginx and shipped proxy include (helpers/proxy/swag.ts)
 FROM lscr.io/linuxserver/swag:5.8.0-ls494 AS swag
