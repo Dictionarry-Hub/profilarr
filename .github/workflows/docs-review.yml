@@ -131,7 +131,7 @@ jobs:
 
       - name: Run Potty
         id: claude
-        uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
@@ -142,7 +142,7 @@ jobs:
             --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*)"
             --json-schema '${{ steps.prompt.outputs.schema }}'
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
         with:
           node-version-file: review-config/.tool-versions
@@ -170,7 +170,7 @@ jobs:
       - name: Get Potty app token
         id: app-token
         if: ${{ !cancelled() && steps.render.outcome == 'success' }}
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.POTTY_CLIENT_ID || vars.CLAUDE_REVIEW_CLIENT_ID }}
           private-key: ${{ secrets.POTTY_PRIVATE_KEY || secrets.CLAUDE_REVIEW_PRIVATE_KEY }}
