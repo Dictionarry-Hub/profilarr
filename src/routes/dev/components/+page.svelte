@@ -1,9 +1,13 @@
 <script lang="ts">
 	import ActionsBar from '#ui/actions/ActionsBar.svelte';
 	import ActionButton from '#ui/actions/ActionButton.svelte';
+	import ActionSettings from '#ui/actions/ActionSettings.svelte';
 	import SearchAction from '#ui/actions/SearchAction.svelte';
-	import ViewToggle from '#ui/actions/ViewToggle.svelte';
+	import SmartFilterBar from '#ui/filter/SmartFilterBar.svelte';
+	import { applySmartFilters } from '#ui/filter/match.ts';
+	import type { FilterFieldDef, FilterTag } from '#ui/filter/types.ts';
 	import Dropdown from '#ui/dropdown/Dropdown.svelte';
+	import DropdownHeader from '#ui/dropdown/DropdownHeader.svelte';
 	import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
 	import DropdownSelect from '#ui/dropdown/DropdownSelect.svelte';
 	import Badge from '#ui/badge/Badge.svelte';
@@ -42,14 +46,107 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Star from '@lucide/svelte/icons/star';
 	import Settings from '@lucide/svelte/icons/settings';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import TableIcon from '@lucide/svelte/icons/table';
 	import type { ViewMode } from '#stores/dataPage.ts';
 
 	const search = createSearchStore();
 	const debouncedQuery = search.debouncedQuery;
 
 	// Demo state
+	interface DemoLibraryItem {
+		name: string;
+		quality: string;
+		score: number;
+		downloaded: boolean;
+	}
+
 	const demoSearch = createSearchStore();
+	const demoFilterSearch = createSearchStore({ debounceMs: 150 });
+	const demoFilterDebounced = demoFilterSearch.debouncedQuery;
+	const demoLibraryItems: DemoLibraryItem[] = [
+		{ name: 'Remux Tier 01', quality: '2160p', score: 1500, downloaded: true },
+		{ name: 'Remux', quality: '1080p', score: 1200, downloaded: true },
+		{ name: 'WEB-DL 2160p', quality: '2160p', score: 900, downloaded: false },
+		{ name: 'HDR10+ Release', quality: '2160p', score: 650, downloaded: true },
+		{ name: 'x264 Legacy', quality: '720p', score: -200, downloaded: false }
+	];
+	const demoFilterFields: FilterFieldDef<DemoLibraryItem>[] = [
+		{
+			key: 'name',
+			label: 'Name',
+			type: 'text',
+			accessor: (item) => item.name,
+			suggestions: (list) => list.map((item) => item.name),
+			isDefault: true
+		},
+		{
+			key: 'quality',
+			label: 'Quality',
+			type: 'text',
+			accessor: (item) => item.quality,
+			suggestions: (list) => [...new Set(list.map((item) => item.quality))]
+		},
+		{ key: 'score', label: 'Score', type: 'number', accessor: (item) => item.score }
+	];
+	let demoFilterTags: FilterTag[] = [
+		{ id: 'demo-quality', field: 'quality', value: '2160p', negated: false }
+	];
 	let demoView: ViewMode = 'table';
+	let demoSort: 'name-asc' | 'name-desc' | 'score-desc' = 'name-asc';
+	let demoDownloadFilter: 'all' | 'downloaded' | 'missing' = 'all';
+	const demoSortOptions = [
+		{ value: 'name-asc' as const, label: 'Name (A-Z)' },
+		{ value: 'name-desc' as const, label: 'Name (Z-A)' },
+		{ value: 'score-desc' as const, label: 'Score (High-Low)' }
+	];
+	const demoDownloadOptions = [
+		{ value: 'all' as const, label: 'All' },
+		{ value: 'downloaded' as const, label: 'Downloaded' },
+		{ value: 'missing' as const, label: 'Missing' }
+	];
+	const demoToggleFieldOptions = [
+		'Quality',
+		'Score',
+		'Resolution',
+		'Codec',
+		'HDR',
+		'Audio',
+		'Release Group',
+		'Size',
+		'Source',
+		'Edition'
+	];
+	let demoEnabledFields = new Set(['Quality', 'Score', 'Resolution', 'HDR']);
+
+	function toggleDemoField(field: string) {
+		const next = new Set(demoEnabledFields);
+		if (next.has(field)) next.delete(field);
+		else next.add(field);
+		demoEnabledFields = next;
+	}
+
+	$: demoFilteredItems = applySmartFilters(
+		demoLibraryItems
+			.filter((item) =>
+				demoDownloadFilter === 'all'
+					? true
+					: demoDownloadFilter === 'downloaded'
+						? item.downloaded
+						: !item.downloaded
+			)
+			.sort((a, b) =>
+				demoSort === 'name-desc'
+					? b.name.localeCompare(a.name)
+					: demoSort === 'score-desc'
+						? b.score - a.score
+						: a.name.localeCompare(b.name)
+			),
+		demoFilterTags,
+		demoFilterFields,
+		$demoFilterDebounced
+	);
 	let demoDropdownOpen = false;
 	let demoFormText = '';
 	let demoFormPassword = '';
@@ -179,29 +276,92 @@
 			paths={[
 				'actions/ActionsBar',
 				'actions/ActionButton',
+				'actions/ActionSettings',
 				'actions/SearchAction',
-				'actions/ViewToggle'
+				'filter/SmartFilterBar',
+				'filter/FilterTag'
 			]}
-			description="ActionsBar groups action items with collapsed borders and auto-rounding. ActionButton provides icon buttons with optional hover dropdowns. SearchAction is a search input with responsive mobile modal. ViewToggle switches between card/table views."
+			description="ActionsBar groups action items with collapsed borders and auto-rounding. SmartFilterBar combines desktop tag filtering with a responsive mobile search modal and interactive FilterTag pills. ActionButton and ActionSettings support hover on desktop and click/tap toggle with scrollable dropdowns."
 		>
 			<div class="space-y-3">
 				<p class="text-xs font-medium text-neutral-500 uppercase dark:text-neutral-400">
-					Full bar (search + buttons + view toggle)
+					Full bar (smart filter + actions + settings)
 				</p>
 				<ActionsBar>
-					<SearchAction searchStore={demoSearch} placeholder="Search..." responsive />
-					<ActionButton icon={Plus} tooltip="Add" />
-					<ActionButton icon={Filter} hasDropdown={true} dropdownPosition="right">
-						<svelte:fragment slot="dropdown">
-							<Dropdown position="right">
-								<DropdownItem icon={FileText} label="Option A" />
-								<DropdownItem icon={FileText} label="Option B" />
-							</Dropdown>
-						</svelte:fragment>
-					</ActionButton>
-					<ActionButton icon={Info} tooltip="Info" />
-					<ViewToggle bind:value={demoView} />
+					<SmartFilterBar
+						fields={demoFilterFields}
+						items={demoLibraryItems}
+						bind:tags={demoFilterTags}
+						searchStore={demoFilterSearch}
+						placeholder="Filter items..."
+					/>
+					<ActionButton icon={Info} tooltip="Filter help" tooltipAlign="right" />
+					<ActionButton icon={RefreshCw} tooltip="Refresh" tooltipAlign="right" />
+					<ActionSettings>
+						<DropdownHeader label="View mode" />
+						<DropdownItem
+							icon={LayoutGrid}
+							label="Cards"
+							selected={demoView === 'cards'}
+							on:click={() => (demoView = 'cards')}
+						/>
+						<DropdownItem
+							icon={TableIcon}
+							label="Table"
+							selected={demoView === 'table'}
+							on:click={() => (demoView = 'table')}
+						/>
+						<DropdownHeader label="Sort by" />
+						{#each demoSortOptions as option}
+							<DropdownItem
+								label={option.label}
+								selected={demoSort === option.value}
+								on:click={() => (demoSort = option.value)}
+							/>
+						{/each}
+						<DropdownHeader label="Download status" />
+						{#each demoDownloadOptions as option}
+							<DropdownItem
+								label={option.label}
+								selected={demoDownloadFilter === option.value}
+								on:click={() => (demoDownloadFilter = option.value)}
+							/>
+						{/each}
+						<DropdownHeader label="Toggle fields" />
+						{#each demoToggleFieldOptions as field}
+							<DropdownItem
+								label={field}
+								selected={demoEnabledFields.has(field)}
+								on:click={() => toggleDemoField(field)}
+							/>
+						{/each}
+					</ActionSettings>
 				</ActionsBar>
+
+				<div
+					class="divide-y divide-neutral-200 rounded-lg border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800"
+				>
+					{#each demoFilteredItems as item (item.name)}
+						<div class="flex items-center justify-between px-3 py-2 text-sm">
+							<span class="font-medium text-neutral-900 dark:text-neutral-100">{item.name}</span>
+							<div class="flex items-center gap-2">
+								{#if demoEnabledFields.has('Quality')}
+									<Badge variant="neutral" size="sm">{item.quality}</Badge>
+								{/if}
+								{#if demoEnabledFields.has('Score')}
+									<Score score={item.score} size="sm" />
+								{/if}
+								<Badge variant={item.downloaded ? 'success' : 'warning'} size="sm">
+									{item.downloaded ? 'Downloaded' : 'Missing'}
+								</Badge>
+							</div>
+						</div>
+					{:else}
+						<div class="px-3 py-4 text-center text-sm text-neutral-500 dark:text-neutral-400">
+							No matching items.
+						</div>
+					{/each}
+				</div>
 			</div>
 
 			<div class="space-y-3">
