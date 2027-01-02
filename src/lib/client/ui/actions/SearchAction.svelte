@@ -141,7 +141,8 @@
 			transition:fade={{ duration: 150 }}
 		>
 			<div
-				class="search-action-modal w-full max-w-lg rounded-2xl border border-neutral-200/80 bg-white/95 shadow-2xl dark:border-neutral-700/70 dark:bg-neutral-900/95"
+				class="w-full max-w-lg rounded-2xl border border-neutral-200/80 bg-white/95 shadow-2xl dark:border-neutral-700/70 dark:bg-neutral-900/95"
+				style="border-radius: 1.25rem !important;"
 				transition:fly={{ y: -20, duration: 200 }}
 			>
 				<div class="flex items-start gap-2.5 px-3.5 py-2.5">
@@ -256,9 +257,3 @@
 		</div>
 	</div>
 {/if}
-
-<style>
-	.search-action-modal {
-		border-radius: 1.25rem !important;
-	}
-</style>

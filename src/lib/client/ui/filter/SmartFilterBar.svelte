@@ -107,17 +107,18 @@
 		const draft = loadDraft();
 		if (!draft) return;
 
+		const hasSavedQuery = Boolean(get(activeSearchStore).query);
 		const activeField = draft.activeFieldKey
 			? fields.find((field) => field.key === draft.activeFieldKey)
 			: null;
 
-		if (activeField) {
+		if (activeField && !hasSavedQuery) {
 			activeFieldDef = activeField;
 			valueInputValue = draft.valueInputValue;
 		} else {
 			activeFieldDef = null;
 			valueInputValue = '';
-			if (draft.inputValue && !get(activeSearchStore).query) {
+			if (draft.inputValue && !hasSavedQuery) {
 				activeSearchStore.setQuery(draft.inputValue);
 			}
 		}

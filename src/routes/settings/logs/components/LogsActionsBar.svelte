@@ -1,14 +1,11 @@
 <script lang="ts">
 	import Download from '@lucide/svelte/icons/download';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
-	import FileText from '@lucide/svelte/icons/file-text';
-	import Filter from '@lucide/svelte/icons/funnel';
-	import Layers from '@lucide/svelte/icons/layers';
 	import BrushCleaning from '@lucide/svelte/icons/brush-cleaning';
 	import ActionsBar from '#ui/actions/ActionsBar.svelte';
 	import SearchAction from '#ui/actions/SearchAction.svelte';
 	import ActionButton from '#ui/actions/ActionButton.svelte';
-	import Dropdown from '#ui/dropdown/Dropdown.svelte';
+	import ActionSettings from '#ui/actions/ActionSettings.svelte';
 	import DropdownItem from '#ui/dropdown/DropdownItem.svelte';
 	import DropdownHeader from '#ui/dropdown/DropdownHeader.svelte';
 	import { type SearchStore } from '#stores/search.ts';
@@ -53,63 +50,8 @@
 <ActionsBar className="justify-end">
 	<SearchAction {searchStore} placeholder="Search logs..." responsive />
 
-	<!-- Log File Selector -->
-	<ActionButton icon={FileText} ariaLabel="Log Files" hasDropdown={true} dropdownPosition="right">
-		<svelte:fragment slot="dropdown" let:dropdownPosition>
-			<Dropdown position={dropdownPosition} minWidth="16rem">
-				<DropdownHeader label="Log Files" />
-				<div class="max-h-64 overflow-y-auto">
-					{#each logFiles as file}
-						<DropdownItem
-							label={file.filename}
-							secondaryText={formatFileSize(file.size)}
-							selected={selectedFile === file.filename}
-							on:click={() => onChangeFile(file.filename)}
-						/>
-					{/each}
-				</div>
-			</Dropdown>
-		</svelte:fragment>
-	</ActionButton>
-
 	<!-- Download -->
 	<ActionButton icon={Download} tooltip="Download" tooltipAlign="middle" on:click={onDownload} />
-
-	<!-- Level Filter -->
-	<ActionButton icon={Filter} ariaLabel="Level" hasDropdown={true} dropdownPosition="right">
-		<svelte:fragment slot="dropdown" let:dropdownPosition>
-			<Dropdown position={dropdownPosition} minWidth="8rem">
-				<DropdownHeader label="Level" />
-				{#each logLevels as level}
-					<DropdownItem
-						label={level}
-						selected={selectedLevels.includes(level)}
-						labelClass="font-mono {levelColors[level] ?? ''}"
-						on:click={() => onToggleLevel(level)}
-					/>
-				{/each}
-			</Dropdown>
-		</svelte:fragment>
-	</ActionButton>
-
-	<!-- Source Filter -->
-	<ActionButton icon={Layers} ariaLabel="Source" hasDropdown={true} dropdownPosition="right">
-		<svelte:fragment slot="dropdown" let:dropdownPosition>
-			<Dropdown position={dropdownPosition} minWidth="12rem">
-				<DropdownHeader label="Source" />
-				<div class="max-h-64 overflow-y-auto">
-					{#each uniqueSources as source}
-						<DropdownItem
-							label={source}
-							labelClass="font-mono"
-							selected={selectedSources.has(source)}
-							on:click={() => onToggleSource(source)}
-						/>
-					{/each}
-				</div>
-			</Dropdown>
-		</svelte:fragment>
-	</ActionButton>
 
 	<!-- Refresh -->
 	<ActionButton tooltip="Refresh" tooltipAlign="right" on:click={onRefresh}>
@@ -128,4 +70,37 @@
 			on:click={onCleanup}
 		/>
 	{/if}
+
+	<!-- Settings (Log Files, Level, Source) -->
+	<ActionSettings minWidth="16rem">
+		<DropdownHeader label="Log Files" />
+		{#each logFiles as file}
+			<DropdownItem
+				label={file.filename}
+				secondaryText={formatFileSize(file.size)}
+				selected={selectedFile === file.filename}
+				on:click={() => onChangeFile(file.filename)}
+			/>
+		{/each}
+
+		<DropdownHeader label="Level" />
+		{#each logLevels as level}
+			<DropdownItem
+				label={level}
+				selected={selectedLevels.includes(level)}
+				labelClass="font-mono {levelColors[level] ?? ''}"
+				on:click={() => onToggleLevel(level)}
+			/>
+		{/each}
+
+		<DropdownHeader label="Source" />
+		{#each uniqueSources as source}
+			<DropdownItem
+				label={source}
+				labelClass="font-mono"
+				selected={selectedSources.has(source)}
+				on:click={() => onToggleSource(source)}
+			/>
+		{/each}
+	</ActionSettings>
 </ActionsBar>

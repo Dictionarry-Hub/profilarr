@@ -57,14 +57,11 @@
 	let filterTags: FilterTag[] = [];
 	let showFilterInfo = false;
 
-	// Simple search (used on mobile and when filterMode is 'simple')
-	$: simpleSearchStore = getPersistentSearchStore(`arrLibrarySearch:${data.instance.id}`, {
+	$: librarySearchStore = getPersistentSearchStore(`arrLibrarySearch:${data.instance.id}`, {
 		debounceMs: 150
 	});
-	$: simpleQuery = $simpleSearchStore.query;
-
-	// useSimpleMode is bound from LibraryActionBar, which derives it from isMobile + filterMode
-	let useSimpleMode = false;
+	$: libraryDebouncedQueryStore = librarySearchStore.debouncedQuery;
+	$: liveQuery = $libraryDebouncedQueryStore;
 
 	$: movieDownloadStatusesPref = createLibraryDownloadStatusesPref(instanceId);
 
@@ -487,15 +484,8 @@
 				return $movieDownloadStatusesPref.has(status);
 			})
 		: [];
-	$: filteredMovies = (() => {
-		if (useSimpleMode) {
-			if (!simpleQuery) return scopedMovies;
-			const q = simpleQuery.toLowerCase();
-			return scopedMovies.filter((m) => m.title.toLowerCase().includes(q));
-		}
-		return applySmartFilters(scopedMovies, filterTags, radarrFields);
-	})();
-	$: hasActiveMovieFilter = useSimpleMode ? simpleQuery.trim().length > 0 : filterTags.length > 0;
+	$: filteredMovies = applySmartFilters(scopedMovies, filterTags, radarrFields, liveQuery);
+	$: hasActiveMovieFilter = filterTags.length > 0 || liveQuery.trim().length > 0;
 	$: movieEmptyMessage = hasActiveMovieFilter
 		? 'No movies match the current filters'
 		: $movieDownloadStatusesPref.size === 0
@@ -511,21 +501,16 @@
 	// ==========================================================================
 
 	$: sonarrLibrary = library as SonarrSeriesItem[];
-	$: filteredSeries = (() => {
-		if (!isSonarr) return [];
-		if (useSimpleMode) {
-			if (!simpleQuery) return sonarrLibrary;
-			const q = simpleQuery.toLowerCase();
-			return sonarrLibrary.filter((s) => s.title.toLowerCase().includes(q));
-		}
-		return applySmartFilters(sonarrLibrary, filterTags, sonarrFields);
-	})();
+	$: filteredSeries = isSonarr
+		? applySmartFilters(sonarrLibrary, filterTags, sonarrFields, liveQuery)
+		: [];
+	$: hasActiveSeriesFilter = filterTags.length > 0 || liveQuery.trim().length > 0;
 
 	// Values of any active (non-negated) release group filter, so the Sonarr views can
 	// surface the group the user filtered on instead of the most common one.
-	$: activeReleaseGroups = useSimpleMode
-		? []
-		: filterTags.filter((t) => t.field === 'releaseGroup' && !t.negated).map((t) => t.value);
+	$: activeReleaseGroups = filterTags
+		.filter((t) => t.field === 'releaseGroup' && !t.negated)
+		.map((t) => t.value);
 
 	let sonarrTableView: SonarrTableView;
 
@@ -647,8 +632,7 @@
 			items={isRadarr ? scopedMovies : sonarrLibrary}
 			bind:tags={filterTags}
 			filterStorageKey={`smartFilter:${data.instance.id}`}
-			searchStore={simpleSearchStore}
-			bind:useSimpleMode
+			searchStore={librarySearchStore}
 			visibleColumns={activeVisibleColumns}
 			toggleableColumns={activeToggleableColumns}
 			columnLabels={activeColumnLabels}
@@ -724,7 +708,7 @@
 						instanceId={data.instance.id}
 						visibleColumns={activeVisibleColumns}
 						highlightGroups={activeReleaseGroups}
-						emptyMessage={filterTags.length > 0
+						emptyMessage={hasActiveSeriesFilter
 							? 'No series match the current filters'
 							: 'No series found'}
 					/>
@@ -770,7 +754,7 @@
 						class="rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
 					>
 						<p class="text-sm text-neutral-500 dark:text-neutral-400">
-							{filterTags.length > 0 ? 'No series match the current filters' : 'No series found'}
+							{hasActiveSeriesFilter ? 'No series match the current filters' : 'No series found'}
 						</p>
 					</div>
 				{:else}
@@ -797,7 +781,8 @@
 		<div>
 			<div class="font-medium text-neutral-900 dark:text-neutral-100">Quick Search</div>
 			<p class="mt-1">
-				Start typing and press Enter to search by title. No need to select a field first.
+				Start typing to filter by title right away, or press Enter to turn your search into a filter
+				tag. No need to select a field first.
 			</p>
 		</div>
 		<div>
